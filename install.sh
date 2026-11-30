@@ -64,9 +64,12 @@ done
 PHP_VERSION="$("$PHP" -r 'echo PHP_VERSION;')"
 ok "PHP $PHP_VERSION ($PHP)"
 
+# Read the module list once. Piping "php -m" into "grep -q" breaks under pipefail:
+# grep exits on the first match, php gets SIGPIPE, and an installed extension looks missing.
+MODULES="$("$PHP" -m 2>/dev/null || true)"
 missing=""
 for ext in pdo_mysql mbstring openssl dom fileinfo curl ctype tokenizer xml; do
-  "$PHP" -m 2>/dev/null | grep -qi "^$ext$" || missing="$missing $ext"
+  grep -qix "$ext" <<<"$MODULES" || missing="$missing $ext"
 done
 [ -n "$missing" ] && die "Missing PHP extensions:$missing. On Debian/Ubuntu: sudo apt install$(for e in $missing; do printf ' php8.5-%s' "${e/pdo_/}"; done)"
 ok "PHP extensions"
