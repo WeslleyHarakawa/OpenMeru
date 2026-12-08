@@ -22,7 +22,7 @@
       <input name="password" type="password" autocomplete="current-password" data-i18n-ph="password" placeholder="{{ __('password') }}">
       <button class="eye" type="button" data-action="toggle-password" data-i18n-aria="showPw" aria-label="{{ __('showPw') }}"><i class="bi bi-eye"></i></button>
     </label>
-    <a class="forgot" href="/forgot" data-i18n="forgot">{{ __('forgot') }}</a>
+    <a class="forgot" href="{{ url('/forgot') }}" data-i18n="forgot">{{ __('forgot') }}</a>
     @if (empty($admin) && \App\Http\Controllers\SignupController::allowed())
       <a class="forgot" href="{{ route('signup') }}" style="justify-self:start" data-i18n="signupLink">{{ __('signupLink') }}</a>
     @endif

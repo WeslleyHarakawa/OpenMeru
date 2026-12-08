@@ -23,7 +23,7 @@
       @csrf
       <button type="submit" class="forgot" style="background:none;border:0;padding:0;cursor:pointer">{{ __('admin.resendCode') }}</button>
     </form>
-    <form method="POST" action="/logout">
+    <form method="POST" action="{{ url('/logout') }}">
       @csrf
       <input type="hidden" name="next" value="/admin">
       <button type="submit" class="forgot" style="background:none;border:0;padding:0;cursor:pointer">{{ __('signOut') }}</button>

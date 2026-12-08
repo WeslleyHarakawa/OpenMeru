@@ -19,14 +19,14 @@
     </button>
     <div class="dropdown-menu dropdown-menu-end">
       <div class="who"><strong id="whoName">{{ $user->name }}</strong><span id="accountEmail">{{ $user->email }}</span></div>
-      <a class="menu-signout" href="/settings#profile"><i class="bi bi-person"></i> <span data-i18n="editProfile">{{ __('editProfile') }}</span></a>
-      <a class="menu-signout" href="/settings#password"><i class="bi bi-key"></i> <span data-i18n="changePassword">{{ __('changePassword') }}</span></a>
-      <a class="menu-signout" href="/settings#forwarding"><i class="bi bi-forward"></i> <span data-i18n="forwarding">{{ __('forwarding') }}</span></a>
-      <a class="menu-signout" href="/settings#notify"><i class="bi bi-bell"></i> <span data-i18n="notifications">{{ __('notifications') }}</span></a>
+      <a class="menu-signout" href="{{ url('/settings') }}#profile"><i class="bi bi-person"></i> <span data-i18n="editProfile">{{ __('editProfile') }}</span></a>
+      <a class="menu-signout" href="{{ url('/settings') }}#password"><i class="bi bi-key"></i> <span data-i18n="changePassword">{{ __('changePassword') }}</span></a>
+      <a class="menu-signout" href="{{ url('/settings') }}#forwarding"><i class="bi bi-forward"></i> <span data-i18n="forwarding">{{ __('forwarding') }}</span></a>
+      <a class="menu-signout" href="{{ url('/settings') }}#notify"><i class="bi bi-bell"></i> <span data-i18n="notifications">{{ __('notifications') }}</span></a>
       @if ($user->is_admin)
-        <a class="menu-signout" href="/admin"><i class="bi bi-shield-lock"></i> Admin</a>
+        <a class="menu-signout" href="{{ url('/admin') }}"><i class="bi bi-shield-lock"></i> Admin</a>
       @endif
-      <form method="POST" action="/logout">
+      <form method="POST" action="{{ url('/logout') }}">
         @csrf
         <button class="menu-signout" type="submit"><i class="bi bi-box-arrow-right"></i> <span data-i18n="signOut">{{ __('signOut') }}</span></button>
       </form>

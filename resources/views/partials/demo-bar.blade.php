@@ -3,8 +3,8 @@
     <span><i class="bi bi-eye"></i> {{ __('demoBar') }}</span>
     <span class="demo-bar-links">
       <a href="{{ auth()->user()->is_admin ? '/demo' : '/demo/admin' }}">{{ auth()->user()->is_admin ? __('demoTryMailbox') : __('demoTryAdmin') }}</a>
-      <a href="/#install">{{ __('demoGetIt') }}</a>
-      <form method="POST" action="/logout">@csrf<input type="hidden" name="next" value="/"><button type="submit">{{ __('demoExit') }}</button></form>
+      <a href="{{ url('/') }}#install">{{ __('demoGetIt') }}</a>
+      <form method="POST" action="{{ url('/logout') }}">@csrf<input type="hidden" name="next" value="/"><button type="submit">{{ __('demoExit') }}</button></form>
     </span>
   </div>
 
@@ -15,7 +15,7 @@
       <h2 id="demoModalTitle">{{ __('demoTitle') }}</h2>
       <p id="demoModalText">{{ __('demoBlocked') }}</p>
       <div class="demo-modal-actions">
-        <a class="demo-modal-link" href="/#install">{{ __('demoGetIt') }}</a>
+        <a class="demo-modal-link" href="{{ url('/') }}#install">{{ __('demoGetIt') }}</a>
         <button type="button" class="demo-modal-ok" data-demo-close>{{ __('demoOk') }}</button>
       </div>
     </div>

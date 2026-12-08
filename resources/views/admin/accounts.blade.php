@@ -82,7 +82,7 @@
         clearTimeout(timer);
         timer = setTimeout(function () {
           var q = input.value.trim();
-          load("/admin" + (q ? "?q=" + encodeURIComponent(q) : ""));
+          load(@json(url('/admin')) + (q ? "?q=" + encodeURIComponent(q) : ""));
         }, 250);
       });
 

@@ -1,4 +1,8 @@
 // OpenMeru Mail service worker: shows push notifications for new mail.
+// Paths are relative to the worker's scope, so it works at the domain root and under a folder (/mail/).
+const SCOPE = self.registration.scope; // "https://example.com/" or "https://example.com/mail/"
+const ICON = new URL("assets/icon-192.png", SCOPE).href;
+
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
@@ -8,10 +12,10 @@ self.addEventListener("push", (event) => {
   event.waitUntil(Promise.all([
     self.registration.showNotification(data.title || "OpenMeru Mail", {
       body: data.body || "",
-      icon: data.icon || "/assets/icon-192.png",
-      badge: data.icon || "/assets/icon-192.png",
+      icon: data.icon || ICON,
+      badge: data.icon || ICON,
       tag: data.tag || "openmeru-mail",
-      data: { url: data.url || "/" }
+      data: { url: data.url || SCOPE }
     }),
     // Open OpenMeru Mail tabs refresh their list right away.
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
@@ -22,11 +26,11 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin).href;
+  const url = new URL((event.notification.data && event.notification.data.url) || SCOPE, self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const client of list) {
-        if (client.url.startsWith(self.location.origin + "/") && "focus" in client) {
+        if (client.url.startsWith(SCOPE) && "focus" in client) {
           client.postMessage({ type: "open", url });
           return client.focus();
         }

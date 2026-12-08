@@ -70,8 +70,13 @@
   const csrf = (document.querySelector("meta[name='csrf-token']") || {}).content;
   // Where the webmail lives: "/" on a normal install, "/mail" on openmeru.com.
   const WEBMAIL = (document.querySelector("meta[name='webmail']") || {}).content || "/mail";
+  // The folder the app is served from: "" at the domain root, "/mail" when installed under
+  // example.com/mail. Every root path the script uses ("/api/...", "/sw.js") goes through it.
+  const BASE = (document.querySelector("meta[name='app-base']") || {}).content || "";
+  const path = (p) => (p.charAt(0) === "/" && p.charAt(1) !== "/" ? BASE + p : p);
 
   async function api(method, url, body) {
+    url = path(url);
     const headers = { Accept: "application/json", "X-CSRF-TOKEN": csrf, "X-Requested-With": "XMLHttpRequest" };
     let payload = body;
     if (body && !(body instanceof FormData)) {
@@ -1112,7 +1117,7 @@
   }
 
   async function registration() {
-    return navigator.serviceWorker.register("/sw.js");
+    return navigator.serviceWorker.register(path("/sw.js"), { scope: BASE + "/" });
   }
 
   async function pushStatus() {
@@ -1245,7 +1250,7 @@
     document.getElementById("backdrop").addEventListener("click", () => shell.classList.remove("nav-open"));
     bellList.addEventListener("click", (event) => {
       const item = event.target.closest("[data-open]");
-      if (item) location.href = "/mail?open=" + item.dataset.open;
+      if (item) location.href = WEBMAIL + "?open=" + item.dataset.open;
     });
 
     // Profile photo

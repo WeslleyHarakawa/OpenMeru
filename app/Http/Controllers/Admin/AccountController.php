@@ -33,7 +33,7 @@ class AccountController extends Controller
             })
             ->orderBy('email')
             ->paginate(50)
-            ->withPath('/admin')
+            ->withPath(url('/admin'))
             ->withQueryString();
 
         // Search box and page links: only the list comes back.

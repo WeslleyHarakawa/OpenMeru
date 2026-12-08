@@ -111,7 +111,7 @@ class Brand
 
     public static function backgroundUrl(): ?string
     {
-        return self::assetUrl('background') ?: (self::customized() ? null : self::DEFAULT_BACKGROUND);
+        return self::assetUrl('background') ?: (self::customized() ? null : asset(ltrim(self::DEFAULT_BACKGROUND, '/')));
     }
 
     /** True while the sign-in page shows the shipped photo (which carries the photographer's credit). */

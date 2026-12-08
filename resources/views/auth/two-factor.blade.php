@@ -14,7 +14,7 @@
     <p id="formError" class="form-error" role="alert"></p>
     <button class="btn-go" type="submit"><span data-i18n="twoFactorVerify">{{ __('twoFactorVerify') }}</span> <i class="bi bi-arrow-right"></i></button>
     <p class="hint" style="text-align:center;margin:6px 0 0" data-i18n="twoFactorRecoveryHint">{{ __('twoFactorRecoveryHint') }}</p>
-    <form method="POST" action="/logout" id="twoFactorLogout" style="display:contents">@csrf</form>
+    <form method="POST" action="{{ url('/logout') }}" id="twoFactorLogout" style="display:contents">@csrf</form>
     <button class="forgot" type="submit" form="twoFactorLogout" style="justify-self:center;margin-top:4px;background:none;border:0" data-i18n="signOut">{{ __('signOut') }}</button>
   </form>
 @endsection

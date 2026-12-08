@@ -55,7 +55,7 @@
 <body data-page="admin">
   @include('partials.demo-bar')
   <header class="admin-top">
-    <a class="brand-mini" href="/admin">
+    <a class="brand-mini" href="{{ url('/admin') }}">
       @include('partials.logo', ['class' => 'sm', 'product' => true])
       <span class="brand-text"><span>OpenMeru Admin</span><span class="ver" title="OpenMeru Mail {{ \App\Support\Version::current() }}">v{{ \App\Support\Version::current() }}</span></span>
     </a>
@@ -68,7 +68,7 @@
     <span class="hint" style="color:var(--muted)">{{ auth()->user()->email }}</span>
     @include('partials.lang-menu')
     <button class="icon-btn" type="button" data-action="theme" aria-label="{{ __('admin.theme') }}"><i class="bi bi-moon"></i></button>
-    <form method="POST" action="/logout">@csrf<input type="hidden" name="next" value="/admin"><button class="btn btn-sm btn-outline-secondary" type="submit">{{ __('signOut') }}</button></form>
+    <form method="POST" action="{{ url('/logout') }}">@csrf<input type="hidden" name="next" value="/admin"><button class="btn btn-sm btn-outline-secondary" type="submit">{{ __('signOut') }}</button></form>
   </header>
   <main class="admin-main">
     @if (session('status'))
@@ -87,7 +87,7 @@
   </main>
   @include('partials.footer')
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-  <script src="/assets/js/mail.js?v={{ filemtime(public_path('assets/js/mail.js')) }}"></script>
+  <script src="{{ asset('assets/js/mail.js') }}?v={{ filemtime(public_path('assets/js/mail.js')) }}"></script>
   <script>
     (function () {
       document.querySelectorAll("[data-reveal]").forEach(function (btn) {

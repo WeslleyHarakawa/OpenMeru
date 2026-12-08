@@ -63,7 +63,7 @@ class AuthController extends Controller
         }
 
         if ($request->input('next') === '/admin') {
-            return response()->json(['redirect' => '/admin']);
+            return response()->json(['redirect' => url('/admin')]);
         }
 
         return response()->json(['redirect' => redirect()->intended(route('login'))->getTargetUrl()]);

@@ -6,5 +6,5 @@
 @if ($url)
   <img class="logo-mark {{ $class }}" src="{{ $url }}" alt="{{ \App\Support\Brand::name() }}">
 @else
-  <img class="logo-mark product {{ $class }}" src="/assets/brand/mark.png" alt="OpenMeru">
+  <img class="logo-mark product {{ $class }}" src="{{ asset('assets/brand/mark.png') }}" alt="OpenMeru">
 @endif

@@ -4,6 +4,6 @@
   <span data-i18n="openMailbox">{{ __('openMailbox') }}</span>
   <strong>{{ $user->email }}</strong>
   @if ($user->is_admin && ! session('impersonator'))
-    <a class="mailbox-bar-admin" href="/admin"><i class="bi bi-shield-lock"></i> {{ __('admin.backToAdmin') }}</a>
+    <a class="mailbox-bar-admin" href="{{ url('/admin') }}"><i class="bi bi-shield-lock"></i> {{ __('admin.backToAdmin') }}</a>
   @endif
 </div>
