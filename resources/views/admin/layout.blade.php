@@ -56,8 +56,14 @@
   @include('partials.demo-bar')
   <header class="admin-top">
     <a class="brand-mini" href="{{ url('/admin') }}">
-      @include('partials.logo', ['class' => 'sm', 'product' => true])
-      <span class="brand-text"><span>OpenMeru Admin</span><span class="ver" title="OpenMeru Mail {{ \App\Support\Version::current() }}">v{{ \App\Support\Version::current() }}</span></span>
+      @if (\App\Support\Brand::isCustom())
+        {{-- A branded install shows only its own identity, here too. --}}
+        @include('partials.logo', ['class' => 'sm'])
+        <span class="brand-text"><span>{{ \App\Support\Brand::name() }} Admin</span></span>
+      @else
+        @include('partials.logo', ['class' => 'sm', 'product' => true])
+        <span class="brand-text"><span>OpenMeru Admin</span><span class="ver" title="OpenMeru Mail {{ \App\Support\Version::current() }}">v{{ \App\Support\Version::current() }}</span></span>
+      @endif
     </a>
     <nav>
       <a href="{{ route('admin.accounts') }}" class="{{ request()->routeIs('admin.accounts') ? 'active' : '' }}"><i class="bi bi-people"></i> {{ __('admin.accounts') }}</a>

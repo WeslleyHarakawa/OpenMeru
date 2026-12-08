@@ -17,6 +17,10 @@
   window.LANG_TAG = @json(\App\Support\Locales::tag(app()->getLocale()));
   window.MAIL_DOMAIN = @json(config('inbound.domain'));
   window.I18N = @json(\App\Support\Locales::dictionary(app()->getLocale()));
+  @if (\App\Support\Brand::isCustom())
+  // Tab titles set by the script use appName: a branded install shows its own name there too.
+  window.I18N.appName = @json(\App\Support\Brand::name());
+  @endif
   (function () {
     var theme = "light";
     try { theme = localStorage.getItem("openmeru-theme") || "light"; } catch (e) {}

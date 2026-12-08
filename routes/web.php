@@ -33,7 +33,8 @@ Route::get($webmail, [MailboxController::class, 'entry'])->name('login');
 if (config('updates.source')) {
     Route::view('/', 'landing')->name('home');
 } else {
-    Route::redirect('/mail', '/', 301)->name('home');
+    // redirect() rather than Route::redirect(): it keeps the folder of an install under example.com/mail.
+    Route::get('/mail', fn () => redirect('/', 301))->name('home');
 }
 Route::middleware('source.only')->group(function () {
     // One-line installer: curl -fsSL https://openmeru.com/install | bash
@@ -76,7 +77,7 @@ Route::middleware('guest')->group(function () {
 
 // Usual webmail addresses lead to the sign-in page.
 foreach (['webmail', 'email'] as $alias) {
-    Route::redirect('/'.$alias, $webmail, 301);
+    Route::get('/'.$alias, fn () => redirect($webmail, 301));
 }
 
 Route::middleware(['auth', 'mailbox.active'])->group(function () {
