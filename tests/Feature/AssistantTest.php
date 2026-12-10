@@ -40,6 +40,9 @@ class AssistantTest extends TestCase
         $page = $this->actingAs($admin)->withSession(['admin_verified' => $admin->id])->get('/admin/settings')->assertOk();
         $page->assertDontSee('sk-test-123');
         $page->assertSee('ai_provider');
+        // ORYKSA leads the list, before "Off" and the own-key providers.
+        preg_match_all('/<option value="([a-z]*)"/', substr($page->getContent(), strpos($page->getContent(), 'id="ai_provider"')), $m);
+        $this->assertSame(['oryksa', '', 'openai', 'anthropic', 'xai', 'openrouter'], array_slice($m[1], 0, 6));
 
         // Saving again with an empty key keeps the stored one; changing provider drops it.
         $this->actingAs($admin)->withSession(['admin_verified' => $admin->id])->put('/admin/settings/ai', ['ai_provider' => 'openai', 'ai_key' => '', 'ai_model' => 'gpt-4.1']);
@@ -48,6 +51,13 @@ class AssistantTest extends TestCase
         $this->actingAs($admin)->withSession(['admin_verified' => $admin->id])->put('/admin/settings/ai', ['ai_provider' => 'anthropic', 'ai_key' => '']);
         $this->assertSame('', (string) Setting::get('ai_key'));
         $this->assertFalse(Assistant::configured());
+    }
+
+    public function test_oryksa_is_preselected_until_something_is_configured(): void
+    {
+        $admin = $this->admin();
+        $page = $this->actingAs($admin)->withSession(['admin_verified' => $admin->id])->get('/admin/settings')->assertOk();
+        $this->assertMatchesRegularExpression('/<option value="oryksa"[^>]*selected/', $page->getContent());
     }
 
     public function test_non_admins_cannot_change_ai_settings(): void

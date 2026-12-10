@@ -204,9 +204,12 @@
       <div class="col-md-6">
         <label class="form-label" for="ai_provider">{{ __('admin.provider') }}</label>
         <select class="form-select" id="ai_provider" name="ai_provider">
-          <option value="" @selected($ai_provider === '')>{{ __('admin.aiOff') }}</option>
+          @php $aiPick = $ai_provider !== '' ? $ai_provider : (! $ai_key_set ? 'oryksa' : ''); @endphp
+          <option value="oryksa" data-model="" data-keys="" @selected($aiPick === 'oryksa')>{{ __('admin.aiOryksaOption') }}</option>
+          <option value="" @selected($aiPick === '')>{{ __('admin.aiOff') }}</option>
           @foreach (\App\Support\Assistant::PROVIDERS as $key => $p)
-            <option value="{{ $key }}" data-model="{{ $p['model'] }}" data-keys="{{ $p['keys'] }}" @selected($ai_provider === $key)>{{ $key === 'oryksa' ? __('admin.aiOryksaOption') : __('admin.aiOwnKey', ['name' => $p['name']]) }}</option>
+            @continue($key === 'oryksa')
+            <option value="{{ $key }}" data-model="{{ $p['model'] }}" data-keys="{{ $p['keys'] }}" @selected($aiPick === $key)>{{ __('admin.aiOwnKey', ['name' => $p['name']]) }}</option>
           @endforeach
         </select>
         <div class="hint mt-1" id="aiProviderHint"></div>
