@@ -87,6 +87,10 @@ curl -s -X POST https://openmeru.com/mcp -H 'Content-Type: application/json'   -
 
 A `GET https://openmeru.com/mcp` answers 405 with a JSON description of the server and the connection commands. Only openmeru.com serves the MCP endpoint; your own install does not expose it.
 
+## Site-local additions
+
+Anything you want on your openmeru.com-style landing that is not part of the product (a chat widget, analytics) goes in `resources/views/partials/landing-extra.blade.php`. The file is git-ignored and included at the end of the landing, so updates never overwrite it and never see it as a local change.
+
 ## How it works
 
 ```

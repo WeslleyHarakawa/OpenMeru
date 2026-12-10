@@ -600,5 +600,7 @@ php artisan openmeru:install</pre></div>
     });
   });
 </script>
+{{-- Site-local additions (a chat widget, analytics): an untracked partial the updater never touches. --}}
+@includeIf('partials.landing-extra')
 </body>
 </html>

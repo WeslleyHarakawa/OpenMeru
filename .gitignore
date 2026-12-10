@@ -28,3 +28,6 @@ Thumbs.db
 /.claude
 /public_root/.well-known
 /storage/backups
+
+# Per-site additions to the landing (widgets, analytics); never published
+/resources/views/partials/landing-extra.blade.php
