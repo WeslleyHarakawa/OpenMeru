@@ -571,5 +571,6 @@
   "landing.mcpLead": "OpenMeru is ook een MCP-server. Verbind Claude Code, Codex, Cursor of een andere MCP-agent en vraag die om OpenMeru op je server te installeren: hij krijgt de exacte installer-opties, de Cloudflare- en Brevo-stappen, de DNS-records en de oplossingen voor de gebruikelijke fouten.",
   "landing.mcpThen": "Open daarna de agent op je server en zeg:",
   "landing.mcpPrompt": "Installeer OpenMeru op deze server voor het domein jouwdomein.nl. De admin is admin@jouwdomein.nl en de Gmail voor de catch-all-kopie is jouwproject@gmail.com.",
-  "landing.mcpOther": "Elke andere MCP-client: HTTP-transport, endpoint"
+  "landing.mcpOther": "Elke andere MCP-client: HTTP-transport, endpoint",
+  "landing.s2sub": "Wil je het naast een bestaande site, op <code class=\"i\">jouwdomein.nl/mail</code>? Installeer met <code class=\"i\">--url=https://jouwdomein.nl/mail</code>, koppel de map aan <code class=\"i\">public_root</code> en routeer die in nginx: <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Alle links en bestanden volgen de map."
 }

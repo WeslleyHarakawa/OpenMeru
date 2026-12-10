@@ -30,6 +30,13 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        // Installed under a folder (APP_URL=https://example.com/mail): every url(), route() and asset()
+        // carries the folder, whatever the web server tells PHP about the script path.
+        $appUrl = (string) config('app.url');
+        if (trim((string) parse_url($appUrl, PHP_URL_PATH), '/') !== '') {
+            URL::forceRootUrl(rtrim($appUrl, '/'));
+        }
+
         // Installs update themselves: after any web response, start the update when one is out.
         // The check is cached for a day, so this costs one cache read per request.
         if (! $this->app->runningInConsole() && ! $this->app->runningUnitTests()) {

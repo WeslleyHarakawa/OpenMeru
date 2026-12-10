@@ -85,7 +85,7 @@ class McpController extends Controller
                 'type' => 'object',
                 'properties' => [
                     'domain' => ['type' => 'string', 'description' => 'Mail domain, mailboxes are user@domain (e.g. example.com)'],
-                    'url' => ['type' => 'string', 'description' => 'Public URL of the install, e.g. https://mail.example.com (default https://<domain>)'],
+                    'url' => ['type' => 'string', 'description' => 'Public URL of the install, e.g. https://mail.example.com, or a folder of an existing site such as https://example.com/mail (default https://<domain>)'],
                     'otp_email' => ['type' => 'string', 'description' => 'Outside inbox (a Gmail) that receives the admin sign-in codes and the catch-all copy'],
                     'admin_email' => ['type' => 'string', 'description' => 'First admin mailbox, e.g. admin@example.com'],
                     'admin_name' => ['type' => 'string', 'description' => 'Display name of the first admin'],
@@ -198,7 +198,7 @@ TXT;
     {
         $domain = self::host((string) ($a['domain'] ?? ''), 'example.com');
         $url = trim((string) ($a['url'] ?? '')) ?: 'https://'.$domain;
-        $url = preg_match('#^https?://[a-z0-9.-]+$#i', $url) ? rtrim($url, '/') : 'https://'.$domain;
+        $url = preg_match('#^https?://[a-z0-9.-]+(/[a-z0-9._-]+)*/?$#i', $url) ? rtrim($url, '/') : 'https://'.$domain;
         $otp = self::arg((string) ($a['otp_email'] ?? ''), "'yourproject@gmail.com'");
         $adminEmail = self::arg((string) ($a['admin_email'] ?? ''), "'admin@{$domain}'");
         $adminName = self::arg((string) ($a['admin_name'] ?? ''), "'Admin'");
@@ -212,9 +212,20 @@ TXT;
         $panelStep = $cloud
             ? "1. In CloudPanel: Sites → Add Site → PHP site for {$host} (PHP 8.5), note the site user. Databases → Add Database: name {$dbName}, user {$dbUser}, a strong password (keep it for step 3). SSH in as the site user (not root)."
             : "1. Create a Linux user for the site (never run the installer as root), a MySQL database {$dbName} with user {$dbUser} and a strong password, and an nginx/Apache vhost for {$host} with PHP 8.5-FPM.";
-        $docroot = $cloud
-            ? "4. CloudPanel → the site → Settings → Root Directory: point it at the app's public_root (e.g. {$host}/openmeru-app/public_root when the app lives inside the site folder; otherwise the absolute path {$dir}/public_root). Enable Let's Encrypt (SSL/TLS → Actions → New Let's Encrypt Certificate)."
-            : "4. Set the vhost document root to {$dir}/public_root (front controller index.php; the folder ships .htaccess and .user.ini). Enable HTTPS (certbot).";
+        $folder = rtrim((string) parse_url($url, PHP_URL_PATH), '/');
+        if ($folder !== '' && $folder !== '/') {
+            // A sub-path install (https://host/mail): the site keeps its own root; the folder routes to the app.
+            $docroot = "4. The install lives at {$url}, a folder of the {$host} site. Do not change the site's document root. Instead:\n"
+                ."   - ln -s {$dir}/public_root ~/htdocs/{$host}{$folder}   (the folder of the site becomes the app's public_root)\n"
+                ."   - nginx (CloudPanel: the site → Vhost, inside the server block):\n"
+                ."       location {$folder} { try_files \$uri \$uri/ {$folder}/index.php?\$query_string; }\n"
+                ."     Apache: the shipped public_root/.htaccess handles it (AllowOverride All).\n"
+                ."   - HTTPS stays the site's certificate. INBOUND_URL for the Worker is {$url}/hooks/inbound.";
+        } else {
+            $docroot = $cloud
+                ? "4. CloudPanel → the site → Settings → Root Directory: point it at the app's public_root (e.g. {$host}/openmeru-app/public_root when the app lives inside the site folder; otherwise the absolute path {$dir}/public_root). Enable Let's Encrypt (SSL/TLS → Actions → New Let's Encrypt Certificate)."
+                : "4. Set the vhost document root to {$dir}/public_root (front controller index.php; the folder ships .htaccess and .user.ini). Enable HTTPS (certbot).";
+        }
 
         return <<<TXT
 # Install plan for {$domain} → {$url}

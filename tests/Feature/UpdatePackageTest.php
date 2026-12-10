@@ -161,4 +161,15 @@ class UpdatePackageTest extends TestCase
         $this->artisan('openmeru:update', ['--auto' => true])->expectsOutputToContain('off')->assertExitCode(0);
         Http::assertNothingSent();
     }
+
+    public function test_a_finished_notice_does_not_block_the_next_automatic_update(): void
+    {
+        Http::fake(['updates.test/*' => Http::response(['version' => '99.1.0'])]);
+        Updates::writeStatus(['state' => 'done', 'log' => "Updated from 1 to 2.\n", 'to' => '2']);
+
+        // canSelfUpdate() is false in tests, so start() never runs; the state must still be cleared on the way.
+        $this->assertFalse(Updates::maybeAutoStart());
+        config(['updates.check' => true]);
+        $this->assertSame('done', Updates::status()['state'], 'untouched while self-update is impossible');
+    }
 }

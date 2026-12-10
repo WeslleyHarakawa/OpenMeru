@@ -571,5 +571,6 @@
   "landing.mcpLead": "O OpenMeru é também um servidor MCP. Ligue o Claude Code, o Codex, o Cursor ou qualquer agente compatível com MCP e peça-lhe para instalar o OpenMeru no seu servidor: ele recebe as opções exatas do instalador, os passos da Cloudflare e do Brevo, os registos DNS e as correções para as falhas habituais.",
   "landing.mcpThen": "Depois abra o agente no seu servidor e diga:",
   "landing.mcpPrompt": "Instala o OpenMeru neste servidor para o domínio seudominio.com. O admin é admin@seudominio.com e o Gmail da cópia catch-all é seuprojeto@gmail.com.",
-  "landing.mcpOther": "Qualquer outro cliente MCP: transporte HTTP, endpoint"
+  "landing.mcpOther": "Qualquer outro cliente MCP: transporte HTTP, endpoint",
+  "landing.s2sub": "Quer pô-lo ao lado de um site existente, em <code class=\"i\">seudominio.com/mail</code>? Instale com <code class=\"i\">--url=https://seudominio.com/mail</code>, ligue a pasta a <code class=\"i\">public_root</code> e encaminhe-a no nginx: <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Todos os links e ficheiros seguem a pasta."
 }

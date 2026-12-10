@@ -163,6 +163,25 @@ The public files live in `public_root/` (not `public/`). Set the site's document
 
 On CloudPanel the app is usually inside the site folder (`~/htdocs/yourdomain.com/openmeru-app`): go to the site's **Settings → Root Directory** and set it to `yourdomain.com/openmeru-app/public_root`. Nothing needs to be copied, now or after updates.
 
+#### Under a folder of an existing site (`https://yourdomain.com/mail`)
+
+OpenMeru can also live next to another site, at a sub-path. Every link, asset and form follows the folder; nothing is hard-coded to the domain root.
+
+1. Install as usual, with the URL that includes the folder: `--url=https://yourdomain.com/mail` (or answer it in `openmeru:install`; it is `APP_URL` in `.env`).
+2. Put `public_root` at that folder of the site: a symlink is enough — `ln -s ~/openmeru-app/public_root ~/htdocs/yourdomain.com/mail`.
+3. Tell the web server to route the folder to its own `index.php`. CloudPanel/nginx: the site → **Vhost** → inside the `server` block add
+
+   ```nginx
+   location /mail {
+       try_files $uri $uri/ /mail/index.php?$query_string;
+   }
+   ```
+
+   Apache: the shipped `public_root/.htaccess` already does it (`AllowOverride All` needed).
+4. The Cloudflare Worker's `INBOUND_URL` is then `https://yourdomain.com/mail/hooks/inbound`; the installer prints it.
+
+The folder name is yours (`/mail`, `/webmail`, `/correio`…). The landing/demo pages never show on an install, whatever the folder.
+
 nginx needs the usual Laravel rule, `try_files $uri $uri/ /index.php?$query_string;`, and HTTPS. CloudPanel's free Let's Encrypt certificate works, and so does Cloudflare's proxy.
 
 Open `https://yourdomain.com/` and you should see the sign-in page: on an install the webmail **is** the site root (`/mail`, `/webmail` and `/email` redirect there). Only openmeru.com itself keeps its project page at the root.

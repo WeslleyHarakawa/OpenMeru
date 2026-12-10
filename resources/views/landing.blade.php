@@ -399,6 +399,7 @@ cd openmeru-app
 composer install --no-dev --optimize-autoloader
 php artisan openmeru:install</pre></div>
         <p class="txt">{!! __('landing.s2p4') !!}</p>
+        <p class="txt">{!! __('landing.s2sub') !!}</p>
         <div class="note">{!! __('landing.s2note') !!}</div>
       </div>
     </div>

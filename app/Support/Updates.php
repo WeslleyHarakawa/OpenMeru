@@ -102,7 +102,18 @@ class Updates
      */
     public static function maybeAutoStart(): bool
     {
-        if (! self::autoEnabled() || ! self::canSelfUpdate() || self::status()['state'] !== 'idle') {
+        if (! self::autoEnabled() || ! self::canSelfUpdate()) {
+            return false;
+        }
+        $state = self::status()['state'];
+        if ($state === 'done') {
+            // The "updated to X" notice waits for an admin to see it; it must not hold up the next release.
+            if (! self::check()['available']) {
+                return false;
+            }
+            self::clearStatus();
+            Cache::forget(self::CACHE_KEY);
+        } elseif ($state !== 'idle') {
             return false;
         }
         if (! self::check()['available']) {

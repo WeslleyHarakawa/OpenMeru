@@ -52,6 +52,12 @@ class McpTest extends TestCase
         $this->assertStringContainsString('public_root', $text);
         $this->assertStringContainsString('CloudPanel', $text);
 
+        $sub = $this->rpc('tools/call', ['name' => 'openmeru_install_plan', 'arguments' => ['domain' => 'example.com', 'url' => 'https://example.com/mail', 'otp_email' => 'box@gmail.com', 'admin_email' => 'admin@example.com']])
+            ->assertOk()->json('result.content.0.text');
+        $this->assertStringContainsString('--url=https://example.com/mail', $sub);
+        $this->assertStringContainsString('location /mail', $sub);
+        $this->assertStringContainsString('https://example.com/mail/hooks/inbound', $sub);
+
         $worker = $this->rpc('tools/call', ['name' => 'openmeru_cloudflare_worker', 'arguments' => ['domain' => 'example.com', 'url' => 'https://mail.example.com', 'gmail' => 'box@gmail.com']])
             ->assertOk()->json('result.content.0.text');
         $this->assertStringContainsString('https://mail.example.com/hooks/inbound', $worker);

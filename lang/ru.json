@@ -571,5 +571,6 @@
   "landing.mcpLead": "OpenMeru — это ещё и MCP-сервер. Подключите Claude Code, Codex, Cursor или любой агент с поддержкой MCP и попросите установить OpenMeru на ваш сервер: он получит точные опции установщика, шаги Cloudflare и Brevo, DNS-записи и решения типичных проблем.",
   "landing.mcpThen": "Затем откройте агента на сервере и скажите:",
   "landing.mcpPrompt": "Установи OpenMeru на этом сервере для домена vashdomen.ru. Админ — admin@vashdomen.ru, Gmail для копии catch-all — vashproekt@gmail.com.",
-  "landing.mcpOther": "Любой другой MCP-клиент: транспорт HTTP, адрес"
+  "landing.mcpOther": "Любой другой MCP-клиент: транспорт HTTP, адрес",
+  "landing.s2sub": "Нужно рядом с существующим сайтом, по адресу <code class=\"i\">vashdomen.ru/mail</code>? Установите с <code class=\"i\">--url=https://vashdomen.ru/mail</code>, свяжите папку с <code class=\"i\">public_root</code> и направьте её в nginx: <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Все ссылки и файлы следуют за папкой."
 }
