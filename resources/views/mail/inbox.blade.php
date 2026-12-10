@@ -44,6 +44,14 @@
         <textarea id="composeBody" data-i18n-ph="message" placeholder="{{ __('message') }}"></textarea>
         <div class="compose-editor" id="composeEditor" hidden></div>
         <div class="compose-files" id="composeFiles"></div>
+        <div class="ai-bar" id="aiBar" hidden>
+          <input id="aiInstruction" type="text" autocomplete="off" data-i18n-ph="aiInstructionPh" placeholder="{{ __('aiInstructionPh') }}">
+          <button type="button" class="ai-btn" data-action="ai" data-task="write"><i class="bi bi-stars"></i> <span data-i18n="aiWrite">{{ __('aiWrite') }}</span></button>
+          <button type="button" class="ai-btn" data-action="ai" data-task="reply" id="aiReplyBtn" hidden><i class="bi bi-reply"></i> <span data-i18n="aiReply">{{ __('aiReply') }}</span></button>
+          <button type="button" class="ai-btn" data-action="ai" data-task="improve"><i class="bi bi-magic"></i> <span data-i18n="aiImprove">{{ __('aiImprove') }}</span></button>
+          <span class="ai-translate"><select id="aiLang" aria-label="{{ __('aiTranslate') }}"></select><button type="button" class="ai-btn" data-action="ai" data-task="translate"><i class="bi bi-translate"></i> <span data-i18n="aiTranslate">{{ __('aiTranslate') }}</span></button></span>
+          <span class="ai-status" id="aiStatus" hidden></span>
+        </div>
         <p id="composeError" class="form-error" role="alert"></p>
         <div class="compose-actions">
           <button class="btn-go" id="sendBtn" type="submit" style="width:auto;height:44px;padding:0 18px"><span data-i18n="send">{{ __('send') }}</span> <i class="bi bi-send"></i></button>

@@ -115,6 +115,8 @@ Route::middleware(['auth', 'mailbox.active'])->group(function () {
     Route::put('/api/account/password', [AccountSettingsController::class, 'password'])->middleware('throttle:5,1');
     Route::put('/api/account/forwarding', [AccountSettingsController::class, 'forwarding']);
     Route::post('/api/translate', [TranslateController::class, 'translate'])->middleware('throttle:60,1')->name('translate');
+    Route::get('/api/ai', [\App\Http\Controllers\AiController::class, 'status'])->name('ai.status');
+    Route::post('/api/ai', [\App\Http\Controllers\AiController::class, 'run'])->middleware('throttle:30,1')->name('ai.run');
     Route::get('/api/notifications', [AccountSettingsController::class, 'notifications']);
     Route::post('/api/push/subscribe', [AccountSettingsController::class, 'subscribe']);
     Route::post('/api/push/unsubscribe', [AccountSettingsController::class, 'unsubscribe']);
@@ -140,6 +142,7 @@ Route::prefix('admin')->middleware('admin.area')->name('admin.')->group(function
     Route::put('/settings/brand', [SettingsController::class, 'brand'])->name('settings.brand');
     Route::put('/settings/security', [SettingsController::class, 'security'])->name('settings.security');
     Route::put('/settings/updates', [SettingsController::class, 'updates'])->name('settings.updates');
+    Route::put('/settings/ai', [SettingsController::class, 'ai'])->name('settings.ai');
     Route::post('/accounts/{account}/two-factor/reset', [AccountController::class, 'resetTwoFactor'])->name('accounts.2fa.reset');
     Route::get('/update', [UpdateController::class, 'status'])->name('update.status');
     Route::post('/update', [UpdateController::class, 'start'])->name('update.start');

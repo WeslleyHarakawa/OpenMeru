@@ -581,6 +581,7 @@
       (!outgoing ? '<button class="tool-btn" data-action="unread-one" title="' + esc(t("markUnread")) + '"><i class="bi bi-envelope"></i></button>' : "") +
       '<span class="tr-menu"><button class="tool-btn" type="button" data-tr-menu title="' + esc(t("translate")) + '"><i class="bi bi-translate"></i></button><span class="tr-pop" hidden>' +
       TR_TARGETS.map((c) => '<button type="button" data-tr="' + c + '">' + esc(langName(c)) + "</button>").join("") + "</span></span>" +
+      (window.AI_ENABLED && !outgoing ? '<button class="tool-btn" data-action="ai-summarize" title="' + esc(t("aiSummarize")) + '"><i class="bi bi-list-check"></i></button>' : "") +
       '<span class="range"></span>' +
       '<button class="tool-btn" data-action="prev" aria-label="prev"><i class="bi bi-chevron-left"></i></button>' +
       '<button class="tool-btn" data-action="next" aria-label="next"><i class="bi bi-chevron-right"></i></button>';
@@ -789,6 +790,7 @@
     document.getElementById("composeSubject").value = data.subject || "";
     setBody(data.body || "", data.html || "");
     document.getElementById("composeError").textContent = "";
+    setupAiBar();
     renderFiles();
     shell.classList.remove("reading", "nav-open");
     render();
@@ -990,6 +992,10 @@
         const kind = action === "show-cc" ? "cc" : "bcc";
         showCopyLine(kind, true);
         document.getElementById(kind === "cc" ? "composeCc" : "composeBcc").focus();
+      } else if (action === "ai") {
+        runAi(el.dataset.task, el);
+      } else if (action === "ai-summarize" && m) {
+        summarize(m, el);
       } else if (action === "save-draft") {
         saveDraft();
       } else if (action === "discard") {
@@ -1178,6 +1184,105 @@
       }
       loadBell();
     } catch (e) {}
+  }
+
+  // ---- The assistant (Settings → AI). Everything goes through POST /api/ai; the server picks the provider.
+  function setupAiBar() {
+    const bar = document.getElementById("aiBar");
+    if (!bar) return;
+    bar.hidden = !window.AI_ENABLED;
+    if (!window.AI_ENABLED) return;
+    document.getElementById("aiReplyBtn").hidden = !state.replyToId;
+    document.getElementById("aiInstruction").value = "";
+    aiStatus("");
+    const sel = document.getElementById("aiLang");
+    if (!sel.options.length) {
+      [...new Set([UI_LANG, "en", "pt", "es", "fr", "de", "it", "nl", "ru", "zh"])].forEach((c) => {
+        const o = document.createElement("option");
+        o.value = c; o.textContent = langName(c);
+        sel.appendChild(o);
+      });
+      sel.value = UI_LANG === "en" ? "pt" : "en";
+    }
+  }
+
+  function aiStatus(text, isError) {
+    const el = document.getElementById("aiStatus");
+    if (!el) return;
+    el.hidden = !text;
+    el.textContent = text || "";
+    el.classList.toggle("err", !!isError);
+  }
+
+  function aiErrorText(e) {
+    const code = e && e.data && e.data.message;
+    if (code === "ai_quota") return t("aiQuota") + (e.data.upgrade_url ? " " + e.data.upgrade_url : "");
+    if (code === "ai_bad_key") return t("aiBadKey");
+    if (code === "ai_unconfigured") return t("aiUnconfigured");
+    if (code === "ai_rate_limited") return t("aiRateLimited");
+    return t("aiFailed") + (e && e.data && e.data.detail ? " (" + e.data.detail + ")" : "");
+  }
+
+  // The user's own words and the quoted original (the "… wrote:" header and what follows) are kept apart:
+  // the assistant only reads and rewrites the user's part, and the quote stays below the result.
+  function splitOwn() {
+    const body = getBody();
+    const marker = " " + t("wrote") + "\n";
+    const at = body.text.indexOf(marker);
+    const own = at === -1 ? body.text : body.text.slice(0, body.text.lastIndexOf("\n", at) === -1 ? at : body.text.lastIndexOf("\n", at));
+    let quoteText = at === -1 ? "" : body.text.slice(own.length);
+    let quoteHtml = "";
+    if (editor && at !== -1) {
+      const blocks = [...editor.root.children];
+      const start = blocks.findIndex((el) => el.tagName === "P" && el.innerText.trim().endsWith(t("wrote")));
+      if (start !== -1) quoteHtml = "<p><br></p>" + blocks.slice(start).map((el) => el.outerHTML).join("");
+    }
+    return { own: own, quoteText: quoteText, quoteHtml: quoteHtml };
+  }
+
+  async function runAi(task, button) {
+    const parts = splitOwn();
+    const payload = { task: task, instruction: document.getElementById("aiInstruction").value, draft: parts.own.trim() };
+    if (task === "translate") payload.target_lang = langName(document.getElementById("aiLang").value);
+    if (state.replyToId) payload.message_id = state.replyToId;
+    if ((task === "improve" || task === "translate") && !parts.own.trim()) {
+      aiStatus(t("aiNeedText"), true);
+      return;
+    }
+    document.querySelectorAll("#aiBar .ai-btn").forEach((b) => (b.disabled = true));
+    aiStatus(t("aiWorking"));
+    try {
+      const out = await api("POST", "/api/ai", payload);
+      const html = editor ? out.text.split(/\n{2,}/).map((p) => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join("") + parts.quoteHtml : "";
+      setBody(out.text + parts.quoteText, html);
+      aiStatus(out.usage && out.usage.remaining !== undefined ? t("aiRemaining").replace(":n", out.usage.remaining) : "");
+      if (editor) editor.focus();
+    } catch (e) {
+      aiStatus(aiErrorText(e), true);
+    } finally {
+      document.querySelectorAll("#aiBar .ai-btn").forEach((b) => (b.disabled = false));
+    }
+  }
+
+  async function summarize(m, button) {
+    const letter = readerEl.querySelector(".letter");
+    if (!letter) return;
+    let box = letter.querySelector(".ai-summary");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "ai-summary";
+      letter.insertBefore(box, letter.firstChild);
+    }
+    box.innerHTML = "<b>" + esc(t("aiSummaryTitle")) + "</b>" + esc(t("aiWorking"));
+    button.disabled = true;
+    try {
+      const out = await api("POST", "/api/ai", { task: "summarize", message_id: m.id });
+      box.innerHTML = "<b>" + esc(t("aiSummaryTitle")) + "</b>" + esc(out.text);
+    } catch (e) {
+      box.innerHTML = "<b>" + esc(t("aiSummaryTitle")) + "</b>" + esc(aiErrorText(e));
+    } finally {
+      button.disabled = false;
+    }
   }
 
   function toast(text) {

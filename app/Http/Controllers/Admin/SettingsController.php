@@ -45,6 +45,7 @@ class SettingsController extends Controller
                 'allow_signup' => false,
                 'require_2fa' => false,
                 'auto_update' => true,
+                'ai_provider' => '', 'ai_key_set' => false, 'ai_model' => '',
             ]);
         }
 
@@ -71,6 +72,9 @@ class SettingsController extends Controller
             'allow_signup' => Setting::get('allow_signup') === '1',
             'require_2fa' => \App\Support\TwoFactor::required(),
             'auto_update' => \App\Support\Updates::autoEnabled(),
+            'ai_provider' => \App\Support\Assistant::provider(),
+            'ai_key_set' => (string) Setting::get('ai_key') !== '',
+            'ai_model' => (string) Setting::get('ai_model'),
         ]);
     }
 
@@ -123,6 +127,31 @@ class SettingsController extends Controller
         \App\Support\TwoFactor::setRequired($request->boolean('require_2fa'));
 
         return redirect()->route('admin.settings', ['#security'])->with('status', __('admin.securitySaved'));
+    }
+
+    /** Settings → AI: the assistant's provider, key and model. An empty key keeps the saved one. */
+    public function ai(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ai_provider' => ['nullable', 'in:,'.implode(',', array_keys(\App\Support\Assistant::PROVIDERS))],
+            'ai_key' => ['nullable', 'string', 'max:500'],
+            'ai_model' => ['nullable', 'string', 'max:120'],
+        ]);
+        $provider = (string) ($data['ai_provider'] ?? '');
+        if ((string) Setting::get('ai_provider') !== $provider) {
+            // A new provider means a new key; the old one must not be reused by mistake.
+            Setting::put('ai_key', '');
+        }
+        Setting::put('ai_provider', $provider);
+        Setting::put('ai_model', trim((string) ($data['ai_model'] ?? '')));
+        if (filled($data['ai_key'] ?? null)) {
+            Setting::put('ai_key', trim($data['ai_key']));
+        }
+        if ($provider === '') {
+            Setting::put('ai_key', '');
+        }
+
+        return redirect(route('admin.settings').'#ai')->with('status', __('admin.aiSaved'));
     }
 
     /** Settings → Updates: whether a new version installs itself. */

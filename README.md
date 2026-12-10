@@ -266,6 +266,38 @@ If receiving fails, check:
 
 ---
 
+## AI assistant
+
+Every mailbox can get an assistant that **writes, drafts replies, improves, translates and summarizes** mail, from the composer and the reader. It is off until an admin turns it on in **Admin → Settings → AI assistant**:
+
+- **Your own key**: pick OpenAI, Anthropic (Claude), xAI (Grok) or OpenRouter and paste a key from that provider. You pay the provider directly; the default model can be changed in the same form.
+- **ORYKSA**: create an ORYKSA account, copy the OpenMeru key from it and paste it here. The first 90 interactions each week are free, after that each interaction is billed to that account. No provider key is needed.
+
+The key is stored encrypted in the database and never shown again. Only the open message (subject, sender and up to 6,000 characters of its text) and what the user typed are sent to the provider, and only when someone presses one of the assistant buttons. Nothing is sent in the background.
+
+In the composer the assistant only reads the part the user wrote; the quoted original stays below the result untouched. The reader's **Summarize** button adds a short summary above the message.
+
+Endpoint overrides, for proxies or compatible gateways: `OPENMERU_AI_OPENAI_URL`, `OPENMERU_AI_ANTHROPIC_URL`, `OPENMERU_AI_XAI_URL`, `OPENMERU_AI_OPENROUTER_URL` in `.env`.
+
+## API tokens (connectors such as ORYKSA)
+
+A mailbox owner can let an external tool read and send their mail without sharing the password: **Settings → Security → API tokens**. Give the token a name, copy it once (it is only shown then) and revoke it from the same list when it is no longer needed. The list shows when each token was last used.
+
+The tool sends the token as `Authorization: Bearer omk_…` on the mailbox API, with no cookie and no CSRF token. Base URL is your install, for example `https://yourdomain.com` or `https://yourdomain.com/mail`.
+
+| Call | What it does |
+|---|---|
+| `GET /api/me` | The mailbox: name, address, signature, folder counts |
+| `GET /api/messages?folder=inbox&q=&page=1` | Messages of a folder (`inbox`, `sent`, `drafts`, `starred`, `archive`, `spam`, `trash`), 50 per page, with `total`, `page`, `last_page` |
+| `GET /api/messages/{id}` | One message with `text_body`, `html_body` and `attachments[]` (each has a `url` that accepts the same token) |
+| `PATCH /api/messages/{id}` | `{"is_read": true}`, `{"is_starred": true}` or `{"folder": "archive"}` |
+| `DELETE /api/messages/{id}` | Moves to trash, or deletes a message already in trash |
+| `POST /api/send` | `to`, `cc`, `bcc` (comma-separated), `subject`, `body`, optional `body_html`, `reply_to_id` |
+| `POST /api/drafts` | Same fields, saved as a draft |
+| `POST /api/ai` | The assistant, when it is on: `{"task": "summarize", "message_id": 12}` or `{"task": "write", "instruction": "…"}` |
+
+Limits: 120 requests a minute per token. A wrong or revoked token gets `401 invalid_token`; account settings (password, two-factor, tokens, deleting the mailbox) answer `403 token_scope` and stay with the signed-in owner. Each token belongs to one mailbox and can do what that mailbox can do, so treat it like a password.
+
 ## Updating
 
 Every install asks `https://openmeru.com/version` once a day. When a newer version is out, `/admin` shows a banner with **Update now** (on git checkouts: database backup, `git pull`, `composer install`, migrations, caches, with the log on screen) and the one-line command for everything else.

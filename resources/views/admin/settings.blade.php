@@ -11,6 +11,7 @@
     <a href="#translate" data-pane-link="translate"><i class="bi bi-translate"></i> {{ __('admin.menuTranslate') }}</a>
     <a href="#inbound" data-pane-link="inbound"><i class="bi bi-cloud-arrow-down"></i> {{ __('admin.menuInbound') }}</a>
     <a href="#security" data-pane-link="security"><i class="bi bi-shield-lock"></i> {{ __('admin.menuSecurity') }}</a>
+    <a href="#ai" data-pane-link="ai"><i class="bi bi-stars"></i> {{ __('admin.menuAi') }}</a>
     <a href="#updates" data-pane-link="updates"><i class="bi bi-arrow-repeat"></i> {{ __('admin.menuUpdates') }}</a>
   </nav>
 
@@ -195,6 +196,44 @@
     </form>
   </section>
 
+  <section class="panel" data-pane="ai">
+    <h2><i class="bi bi-stars"></i> {{ __('admin.aiTitle') }}</h2>
+    <p class="hint">{{ __('admin.aiLead') }}</p>
+    <form method="POST" action="{{ route('admin.settings.ai') }}" class="row g-3" autocomplete="off" id="aiForm">
+      @csrf @method('PUT')
+      <div class="col-md-6">
+        <label class="form-label" for="ai_provider">{{ __('admin.provider') }}</label>
+        <select class="form-select" id="ai_provider" name="ai_provider">
+          <option value="" @selected($ai_provider === '')>{{ __('admin.aiOff') }}</option>
+          @foreach (\App\Support\Assistant::PROVIDERS as $key => $p)
+            <option value="{{ $key }}" data-model="{{ $p['model'] }}" data-keys="{{ $p['keys'] }}" @selected($ai_provider === $key)>{{ $key === 'oryksa' ? __('admin.aiOryksaOption') : __('admin.aiOwnKey', ['name' => $p['name']]) }}</option>
+          @endforeach
+        </select>
+        <div class="hint mt-1" id="aiProviderHint"></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="ai_model">{{ __('admin.aiModel') }}</label>
+        <input class="form-control" id="ai_model" name="ai_model" value="{{ $ai_model }}" placeholder="">
+        <div class="hint mt-1">{{ __('admin.aiModelHint') }}</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="ai_key">{{ __('admin.aiKey') }} @if ($ai_key_set) <span class="pill on">{{ __('admin.pillSaved') }}</span> @else <span class="pill off">{{ __('admin.pillNotSet') }}</span> @endif</label>
+        <div class="input-group">
+          <input class="form-control" id="ai_key" name="ai_key" type="password" value="" placeholder="{{ $ai_key_set ? '••••••••' : 'sk-…' }}" autocomplete="new-password">
+          <button class="btn btn-outline-secondary" type="button" data-reveal="ai_key" aria-label="{{ __('showPw') }}"><i class="bi bi-eye"></i></button>
+        </div>
+        <div class="hint mt-1" id="aiKeyHint">{{ __('admin.aiKeyHint') }} <a id="aiKeysLink" href="#" target="_blank" rel="noopener" hidden>{{ __('admin.aiGetKey') }}</a></div>
+      </div>
+      <div class="col-md-6" id="aiOryksaBox" hidden>
+        <div class="alert alert-light border mb-0">
+          <strong>ORYKSA</strong><br>{{ __('admin.aiOryksaHint') }}
+          <div class="mt-2"><a class="btn btn-sm btn-outline-primary" href="{{ config('ai.oryksa_signup') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> {{ __('admin.aiOryksaCreate') }}</a></div>
+        </div>
+      </div>
+      <div class="col-12"><button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> {{ __('admin.saveSettings') }}</button></div>
+    </form>
+  </section>
+
   <section class="panel" data-pane="updates">
     <h2><i class="bi bi-arrow-repeat"></i> {{ __('admin.menuUpdates') }} <span class="pill admin">v{{ \App\Support\Version::current() }}</span></h2>
     <form method="POST" action="{{ route('admin.settings.updates') }}" class="d-flex flex-column gap-3 mb-3">
@@ -216,6 +255,20 @@
 </div>
 <script>
   (function () {
+    var ai = document.getElementById("ai_provider");
+    if (ai) {
+      var aiApply = function () {
+        var o = ai.options[ai.selectedIndex], oryksa = o.value === "oryksa";
+        document.getElementById("aiOryksaBox").hidden = !oryksa;
+        document.getElementById("ai_model").placeholder = o.dataset.model || "";
+        document.getElementById("ai_model").disabled = oryksa || !o.value;
+        document.getElementById("ai_key").disabled = !o.value;
+        var link = document.getElementById("aiKeysLink");
+        link.hidden = !o.dataset.keys; link.href = o.dataset.keys || "#";
+      };
+      ai.addEventListener("change", aiApply);
+      aiApply();
+    }
     var provider = document.getElementById("smtp_provider");
     if (provider) {
       var apply = function (fill) {
