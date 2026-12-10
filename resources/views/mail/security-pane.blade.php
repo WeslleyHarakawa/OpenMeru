@@ -39,4 +39,20 @@
       @endunless
     </form>
   </div>
+
+  <hr class="my-4">
+  <div id="apiTokens">
+    <h3 class="h5" data-i18n="apiTokensTitle">{{ __('apiTokensTitle') }}</h3>
+    <p class="hint" data-i18n="apiTokensLead">{{ __('apiTokensLead') }}</p>
+    <form id="tokenCreateForm" class="d-flex gap-2 align-items-start flex-wrap mb-2">
+      <input class="form-control" name="name" maxlength="80" style="max-width:260px" data-i18n-ph="apiTokenNamePh" placeholder="{{ __('apiTokenNamePh') }}" required>
+      <button class="btn btn-primary" type="submit" data-i18n="apiTokenCreate">{{ __('apiTokenCreate') }}</button>
+    </form>
+    <div id="tokenNew" class="alert alert-success" hidden>
+      <div data-i18n="apiTokenShowOnce">{{ __('apiTokenShowOnce') }}</div>
+      <div class="d-flex gap-2 align-items-center mt-2"><code class="copy" id="tokenNewValue" style="word-break:break-all"></code><button class="btn btn-sm btn-outline-secondary" type="button" id="tokenCopy" data-i18n="copy">{{ __('copy') }}</button></div>
+    </div>
+    <ul class="list-unstyled mb-0" id="tokenList"></ul>
+    <p class="hint mb-0 mt-2"><span data-i18n="apiTokenHow">{{ __('apiTokenHow') }}</span> <code>Authorization: Bearer omk_…</code> · <code>{{ rtrim(config('app.url'), '/') }}/api/messages</code></p>
+  </div>
 </section>

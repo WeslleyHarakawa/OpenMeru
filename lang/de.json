@@ -572,5 +572,18 @@
   "landing.mcpThen": "Dann den Agenten auf dem Server öffnen und sagen:",
   "landing.mcpPrompt": "Installiere OpenMeru auf diesem Server für die Domain ihredomain.de. Der Admin ist admin@ihredomain.de und das Gmail für die Catch-all-Kopie ist ihrprojekt@gmail.com.",
   "landing.mcpOther": "Jeder andere MCP-Client: HTTP-Transport, Endpunkt",
-  "landing.s2sub": "Soll es neben einer bestehenden Site unter <code class=\"i\">ihredomain.de/mail</code> laufen? Mit <code class=\"i\">--url=https://ihredomain.de/mail</code> installieren, den Ordner auf <code class=\"i\">public_root</code> verlinken und in nginx routen: <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Alle Links und Dateien folgen dem Ordner."
+  "landing.s2sub": "Soll es neben einer bestehenden Site unter <code class=\"i\">ihredomain.de/mail</code> laufen? Mit <code class=\"i\">--url=https://ihredomain.de/mail</code> installieren, den Ordner auf <code class=\"i\">public_root</code> verlinken und in nginx routen: <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Alle Links und Dateien folgen dem Ordner.",
+  "apiTokensTitle": "API-Tokens",
+  "apiTokensLead": "Lassen Sie einen Connector oder ein Skript dieses Postfach nutzen (auflisten, lesen, senden), ohne Ihr Passwort. Jedes Token kann jederzeit widerrufen werden; das Konto selbst kann es nicht ändern.",
+  "apiTokenNamePh": "Wofür? z. B. ORYKSA-Connector",
+  "apiTokenCreate": "Token erstellen",
+  "apiTokenShowOnce": "Jetzt kopieren: es wird nur einmal angezeigt.",
+  "apiTokenHow": "Verwendung",
+  "apiTokenLastUsed": "Zuletzt verwendet",
+  "apiTokenNeverUsed": "nie",
+  "apiTokenRevoke": "Widerrufen",
+  "apiTokenRevokeConfirm": "Dieses Token widerrufen? Was es nutzt, funktioniert dann nicht mehr.",
+  "apiTokensNone": "Noch keine Tokens.",
+  "copy": "Kopieren",
+  "copied": "Kopiert"
 }

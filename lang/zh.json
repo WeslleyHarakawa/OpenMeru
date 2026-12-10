@@ -572,5 +572,18 @@
   "landing.mcpThen": "然后在你的服务器上打开代理并说：",
   "landing.mcpPrompt": "在这台服务器上为域名 yourdomain.com 安装 OpenMeru。管理员是 admin@yourdomain.com，用于 catch-all 副本的 Gmail 是 yourproject@gmail.com。",
   "landing.mcpOther": "其他任何 MCP 客户端：HTTP 传输，端点",
-  "landing.s2sub": "想放在现有网站旁边、路径为 <code class=\"i\">yourdomain.com/mail</code>？用 <code class=\"i\">--url=https://yourdomain.com/mail</code> 安装，把该文件夹链接到 <code class=\"i\">public_root</code>，并在 nginx 中路由：<code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>。所有链接和资源都会跟随该文件夹。"
+  "landing.s2sub": "想放在现有网站旁边、路径为 <code class=\"i\">yourdomain.com/mail</code>？用 <code class=\"i\">--url=https://yourdomain.com/mail</code> 安装，把该文件夹链接到 <code class=\"i\">public_root</code>，并在 nginx 中路由：<code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>。所有链接和资源都会跟随该文件夹。",
+  "apiTokensTitle": "API 令牌",
+  "apiTokensLead": "让连接器或脚本无需密码即可使用此邮箱（列出、读取、发送）。每个令牌可随时撤销；它无法更改账户本身。",
+  "apiTokenNamePh": "用途？例如 ORYKSA 连接器",
+  "apiTokenCreate": "创建令牌",
+  "apiTokenShowOnce": "请立即复制：只显示一次。",
+  "apiTokenHow": "使用方式",
+  "apiTokenLastUsed": "最近使用",
+  "apiTokenNeverUsed": "从未",
+  "apiTokenRevoke": "撤销",
+  "apiTokenRevokeConfirm": "撤销此令牌？使用它的程序将停止工作。",
+  "apiTokensNone": "还没有令牌。",
+  "copy": "复制",
+  "copied": "已复制"
 }

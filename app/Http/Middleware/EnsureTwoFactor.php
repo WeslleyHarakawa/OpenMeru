@@ -23,7 +23,8 @@ class EnsureTwoFactor
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        if (! $user || $request->routeIs('logout')) {
+        // An API token was created by the owner from a signed-in, 2FA-passed session: it carries that trust.
+        if (! $user || $request->routeIs('logout') || $request->attributes->has(AuthenticateApiToken::ATTRIBUTE)) {
             return $next($request);
         }
 

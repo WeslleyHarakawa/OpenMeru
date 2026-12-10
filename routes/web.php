@@ -90,6 +90,10 @@ Route::middleware(['auth', 'mailbox.active'])->group(function () {
     Route::post('/api/account/2fa/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('two-factor.confirm');
     Route::post('/api/account/2fa/disable', [TwoFactorController::class, 'disable'])->middleware('throttle:10,1')->name('two-factor.disable');
     Route::post('/api/account/2fa/recovery', [TwoFactorController::class, 'recovery'])->middleware('throttle:10,1')->name('two-factor.recovery');
+    // API tokens for connectors (Settings → Security); a token itself may not manage tokens.
+    Route::get('/api/account/tokens', [\App\Http\Controllers\ApiTokenController::class, 'index'])->name('tokens.index');
+    Route::post('/api/account/tokens', [\App\Http\Controllers\ApiTokenController::class, 'store'])->middleware('throttle:10,1')->name('tokens.store');
+    Route::delete('/api/account/tokens/{id}', [\App\Http\Controllers\ApiTokenController::class, 'destroy'])->whereNumber('id')->name('tokens.destroy');
     Route::post('/impersonate/stop', [ImpersonateController::class, 'stop'])->name('impersonate.stop');
 
     Route::get('/api/me', [MailboxController::class, 'me']);

@@ -572,5 +572,18 @@
   "landing.mcpThen": "Затем откройте агента на сервере и скажите:",
   "landing.mcpPrompt": "Установи OpenMeru на этом сервере для домена vashdomen.ru. Админ — admin@vashdomen.ru, Gmail для копии catch-all — vashproekt@gmail.com.",
   "landing.mcpOther": "Любой другой MCP-клиент: транспорт HTTP, адрес",
-  "landing.s2sub": "Нужно рядом с существующим сайтом, по адресу <code class=\"i\">vashdomen.ru/mail</code>? Установите с <code class=\"i\">--url=https://vashdomen.ru/mail</code>, свяжите папку с <code class=\"i\">public_root</code> и направьте её в nginx: <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Все ссылки и файлы следуют за папкой."
+  "landing.s2sub": "Нужно рядом с существующим сайтом, по адресу <code class=\"i\">vashdomen.ru/mail</code>? Установите с <code class=\"i\">--url=https://vashdomen.ru/mail</code>, свяжите папку с <code class=\"i\">public_root</code> и направьте её в nginx: <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Все ссылки и файлы следуют за папкой.",
+  "apiTokensTitle": "API-токены",
+  "apiTokensLead": "Разрешите коннектору или скрипту работать с этим ящиком (список, чтение, отправка) без вашего пароля. Любой токен можно отозвать в любой момент; сам аккаунт он изменить не может.",
+  "apiTokenNamePh": "Для чего? напр. коннектор ORYKSA",
+  "apiTokenCreate": "Создать токен",
+  "apiTokenShowOnce": "Скопируйте сейчас: он показывается только один раз.",
+  "apiTokenHow": "Используйте как",
+  "apiTokenLastUsed": "Последнее использование",
+  "apiTokenNeverUsed": "никогда",
+  "apiTokenRevoke": "Отозвать",
+  "apiTokenRevokeConfirm": "Отозвать этот токен? Всё, что им пользуется, перестанет работать.",
+  "apiTokensNone": "Токенов пока нет.",
+  "copy": "Копировать",
+  "copied": "Скопировано"
 }

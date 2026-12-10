@@ -51,4 +51,9 @@ class User extends Authenticatable
     {
         return $this->recovery_email ?: null;
     }
+
+    public function apiTokens(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ApiToken::class);
+    }
 }

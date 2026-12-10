@@ -572,5 +572,18 @@
   "landing.mcpThen": "Puis ouvrez l'agent sur votre serveur et dites :",
   "landing.mcpPrompt": "Installe OpenMeru sur ce serveur pour le domaine votredomaine.com. L'admin est admin@votredomaine.com et le Gmail de la copie catch-all est votreprojet@gmail.com.",
   "landing.mcpOther": "Tout autre client MCP : transport HTTP, endpoint",
-  "landing.s2sub": "Vous le voulez à côté d'un site existant, sur <code class=\"i\">votredomaine.com/mail</code> ? Installez avec <code class=\"i\">--url=https://votredomaine.com/mail</code>, liez le dossier à <code class=\"i\">public_root</code> et routez-le dans nginx : <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Tous les liens et fichiers suivent le dossier."
+  "landing.s2sub": "Vous le voulez à côté d'un site existant, sur <code class=\"i\">votredomaine.com/mail</code> ? Installez avec <code class=\"i\">--url=https://votredomaine.com/mail</code>, liez le dossier à <code class=\"i\">public_root</code> et routez-le dans nginx : <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Tous les liens et fichiers suivent le dossier.",
+  "apiTokensTitle": "Jetons d'API",
+  "apiTokensLead": "Laissez un connecteur ou un script utiliser cette boîte (lister, lire, envoyer) sans votre mot de passe. Chaque jeton peut être révoqué à tout moment ; il ne peut pas modifier le compte.",
+  "apiTokenNamePh": "À quoi sert-il ? ex. connecteur ORYKSA",
+  "apiTokenCreate": "Créer un jeton",
+  "apiTokenShowOnce": "Copiez-le maintenant : il n'est affiché qu'une fois.",
+  "apiTokenHow": "Utilisez-le ainsi",
+  "apiTokenLastUsed": "Dernière utilisation",
+  "apiTokenNeverUsed": "jamais",
+  "apiTokenRevoke": "Révoquer",
+  "apiTokenRevokeConfirm": "Révoquer ce jeton ? Ce qui l'utilise cessera de fonctionner.",
+  "apiTokensNone": "Aucun jeton pour l'instant.",
+  "copy": "Copier",
+  "copied": "Copié"
 }

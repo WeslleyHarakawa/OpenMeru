@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // The page script writes the language cookie, so it is stored in plain text.
         $middleware->encryptCookies(except: [\App\Support\Locales::COOKIE]);
         $middleware->web(append: [\App\Http\Middleware\SetLocale::class, \App\Http\Middleware\DemoReadOnly::class, \App\Http\Middleware\EnsureTwoFactor::class]);
+        // "Authorization: Bearer omk_…" signs an API request in as a mailbox; it runs before CSRF, which it then skips.
+        $middleware->web(prepend: [\App\Http\Middleware\AuthenticateApiToken::class]);
+        $middleware->replace(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, \App\Http\Middleware\ValidateCsrfToken::class);
         $middleware->trustProxies(at: '*');
         // The sign-in page is the site root on a normal install and /mail on openmeru.com.
         $middleware->redirectGuestsTo(fn () => route('login'));

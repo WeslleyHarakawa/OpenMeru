@@ -572,5 +572,18 @@
   "landing.mcpThen": "Open daarna de agent op je server en zeg:",
   "landing.mcpPrompt": "Installeer OpenMeru op deze server voor het domein jouwdomein.nl. De admin is admin@jouwdomein.nl en de Gmail voor de catch-all-kopie is jouwproject@gmail.com.",
   "landing.mcpOther": "Elke andere MCP-client: HTTP-transport, endpoint",
-  "landing.s2sub": "Wil je het naast een bestaande site, op <code class=\"i\">jouwdomein.nl/mail</code>? Installeer met <code class=\"i\">--url=https://jouwdomein.nl/mail</code>, koppel de map aan <code class=\"i\">public_root</code> en routeer die in nginx: <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Alle links en bestanden volgen de map."
+  "landing.s2sub": "Wil je het naast een bestaande site, op <code class=\"i\">jouwdomein.nl/mail</code>? Installeer met <code class=\"i\">--url=https://jouwdomein.nl/mail</code>, koppel de map aan <code class=\"i\">public_root</code> en routeer die in nginx: <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Alle links en bestanden volgen de map.",
+  "apiTokensTitle": "API-tokens",
+  "apiTokensLead": "Laat een connector of script deze mailbox gebruiken (lijsten, lezen, versturen) zonder je wachtwoord. Elk token kan altijd worden ingetrokken; het kan het account zelf niet wijzigen.",
+  "apiTokenNamePh": "Waarvoor? bijv. ORYKSA-connector",
+  "apiTokenCreate": "Token aanmaken",
+  "apiTokenShowOnce": "Kopieer het nu: het wordt maar één keer getoond.",
+  "apiTokenHow": "Gebruik het als",
+  "apiTokenLastUsed": "Laatst gebruikt",
+  "apiTokenNeverUsed": "nooit",
+  "apiTokenRevoke": "Intrekken",
+  "apiTokenRevokeConfirm": "Dit token intrekken? Wat het gebruikt, stopt met werken.",
+  "apiTokensNone": "Nog geen tokens.",
+  "copy": "Kopiëren",
+  "copied": "Gekopieerd"
 }

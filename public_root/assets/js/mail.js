@@ -1299,6 +1299,39 @@
       }
     });
 
+    // ---- Security: API tokens for connectors ----
+    const tokenForm = document.getElementById("tokenCreateForm");
+    if (tokenForm) {
+      const list = document.getElementById("tokenList");
+      const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const when = (iso) => (iso ? new Date(iso).toLocaleString(window.LANG_TAG) : t("apiTokenNeverUsed"));
+      const render = (tokens) => {
+        list.innerHTML = tokens.length ? tokens.map((k) => `<li class="d-flex align-items-center gap-2 py-2 border-bottom">
+            <span class="flex-grow-1"><strong>${esc(k.name)}</strong> <code class="ms-1">${esc(k.prefix)}</code><br><span class="hint">${esc(t("apiTokenLastUsed"))}: ${esc(when(k.last_used_at))}</span></span>
+            <button class="btn btn-sm btn-outline-danger" type="button" data-token-revoke="${k.id}">${esc(t("apiTokenRevoke"))}</button></li>`).join("") : `<li class="hint">${esc(t("apiTokensNone"))}</li>`;
+      };
+      const load = async () => { try { render((await api("GET", "/api/account/tokens")).tokens); } catch (e) { toast(errorText(e)); } };
+      tokenForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        try {
+          const data = await api("POST", "/api/account/tokens", { name: tokenForm.name.value.trim() });
+          tokenForm.reset();
+          document.getElementById("tokenNewValue").textContent = data.token;
+          document.getElementById("tokenNew").hidden = false;
+          load();
+        } catch (e) { toast(errorText(e)); }
+      });
+      document.getElementById("tokenCopy").addEventListener("click", () => {
+        navigator.clipboard.writeText(document.getElementById("tokenNewValue").textContent).then(() => toast(t("copied")));
+      });
+      list.addEventListener("click", async (event) => {
+        const btn = event.target.closest("[data-token-revoke]");
+        if (!btn || !confirm(t("apiTokenRevokeConfirm"))) return;
+        try { await api("DELETE", "/api/account/tokens/" + btn.dataset.tokenRevoke); document.getElementById("tokenNew").hidden = true; load(); } catch (e) { toast(errorText(e)); }
+      });
+      load();
+    }
+
     // ---- Security: two-factor authentication ----
     const tfaStart = document.getElementById("tfaStart");
     if (tfaStart) {

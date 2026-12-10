@@ -572,5 +572,18 @@
   "landing.mcpThen": "Then open the agent on your server and say:",
   "landing.mcpPrompt": "Install OpenMeru on this server for the domain yourdomain.com. The admin is admin@yourdomain.com and the Gmail for the catch-all copy is yourproject@gmail.com.",
   "landing.mcpOther": "Any other MCP client: HTTP transport, endpoint",
-  "landing.s2sub": "Want it next to an existing site, at <code class=\"i\">yourdomain.com/mail</code>? Install with <code class=\"i\">--url=https://yourdomain.com/mail</code>, link the folder to <code class=\"i\">public_root</code> and route it in nginx: <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Every link and asset follows the folder."
+  "landing.s2sub": "Want it next to an existing site, at <code class=\"i\">yourdomain.com/mail</code>? Install with <code class=\"i\">--url=https://yourdomain.com/mail</code>, link the folder to <code class=\"i\">public_root</code> and route it in nginx: <code class=\"i\">location /mail { try_files $uri $uri/ /mail/index.php?$query_string; }</code>. Every link and asset follows the folder.",
+  "apiTokensTitle": "API tokens",
+  "apiTokensLead": "Let a connector or a script use this mailbox (list, read, send) without your password. Each token can be revoked at any time; it cannot change the account itself.",
+  "apiTokenNamePh": "What is it for? e.g. ORYKSA connector",
+  "apiTokenCreate": "Create token",
+  "apiTokenShowOnce": "Copy it now: it is shown only once.",
+  "apiTokenHow": "Use it as",
+  "apiTokenLastUsed": "Last used",
+  "apiTokenNeverUsed": "never",
+  "apiTokenRevoke": "Revoke",
+  "apiTokenRevokeConfirm": "Revoke this token? Whatever uses it stops working.",
+  "apiTokensNone": "No tokens yet.",
+  "copy": "Copy",
+  "copied": "Copied"
 }
