@@ -18,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [\App\Http\Middleware\SetLocale::class, \App\Http\Middleware\DemoReadOnly::class, \App\Http\Middleware\EnsureTwoFactor::class]);
         // "Authorization: Bearer omk_…" signs an API request in as a mailbox; it runs before CSRF, which it then skips.
         $middleware->web(prepend: [\App\Http\Middleware\AuthenticateApiToken::class]);
-        $middleware->replace(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, \App\Http\Middleware\ValidateCsrfToken::class);
+        $middleware->replaceInGroup('web', \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class, \App\Http\Middleware\PreventRequestForgery::class);
         $middleware->trustProxies(at: '*');
         // The sign-in page is the site root on a normal install and /mail on openmeru.com.
         $middleware->redirectGuestsTo(fn () => route('login'));

@@ -88,6 +88,16 @@ class ApiTokenTest extends TestCase
         $this->withHeader('Authorization', 'Bearer '.$plain)->getJson('/api/me')->assertOk();
     }
 
+    public function test_the_web_group_runs_token_auth_before_the_token_aware_csrf_check(): void
+    {
+        // CSRF is not enforced while testing, so the stack itself is asserted; the real-HTTP proof covers the behaviour.
+        $this->app->make(\Illuminate\Contracts\Http\Kernel::class);
+        $web = app('router')->getMiddlewareGroups()['web'];
+        $this->assertSame(\App\Http\Middleware\AuthenticateApiToken::class, $web[0]);
+        $this->assertContains(\App\Http\Middleware\PreventRequestForgery::class, $web);
+        $this->assertNotContains(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class, $web);
+    }
+
     public function test_tokens_are_capped_per_mailbox(): void
     {
         $ana = $this->owner();
