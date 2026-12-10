@@ -445,8 +445,11 @@
       html += "<span>" + esc(t("trDone").replace(":from", from).replace(":to", to)) + '</span><button type="button" data-tr-original>' + esc(t("trOriginal")) + "</button>";
     } else if (mode === "same") {
       html += "<span>" + esc(t("trSame").replace(":lang", to)) + "</span>";
+    } else if (info && info.unavailable) {
+      // No translator on the server: present ORYKSA (the pop-up explains how to turn it on).
+      html += "<span>" + esc(t(window.AI_ENABLED ? "trAiOff" : "trUnavailable")) + '</span><button type="button" data-action="ai-pitch"><i class="bi bi-stars"></i> ' + esc(t("trOryksa")) + "</button>";
     } else {
-      html += "<span>" + esc(info && info.unavailable ? t("trUnavailable") : t("trFailed")) + "</span>";
+      html += "<span>" + esc(t("trFailed")) + "</span>";
     }
     bar.innerHTML = html;
     bar.hidden = false;
@@ -1021,6 +1024,8 @@
         document.getElementById(kind === "cc" ? "composeCc" : "composeBcc").focus();
       } else if (action === "ai") {
         runAi(el.dataset.task, el);
+      } else if (action === "ai-pitch") {
+        showAiPitch();
       } else if (action === "ai-pitch-close") {
         hideAiPitch();
       } else if (action === "send-later") {

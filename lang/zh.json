@@ -291,7 +291,7 @@
   "trDone": "已从:from翻译成:to。",
   "trOriginal": "显示原文",
   "trFailed": "暂时无法翻译，请稍后再试。",
-  "trUnavailable": "此浏览器暂不支持翻译。请使用 Chrome，或请管理员开启 Cloudflare 翻译。",
+  "trUnavailable": "此邮箱尚未开启翻译。ORYKSA 可将您收到的邮件翻译成任何语言。",
   "trSame": "这封邮件已经是:lang。",
   "admin.trTitle": "翻译（Cloudflare Workers AI）",
   "admin.trHint": "Chrome 在读者自己的电脑上免费翻译。其他浏览器使用下方的 Cloudflare Workers AI 账户 ID 和令牌（每日免费额度）。在 Cloudflare → My Profile → API Tokens → Workers AI 模板中创建令牌。",
@@ -644,5 +644,7 @@
   "admin.trAi": "使用 AI 助手翻译",
   "admin.trAiHint": "邮件由 :name 翻译而非 Cloudflare（每次翻译计为一次交互）。",
   "admin.trAiNeeds": "请先开启 AI 助手，才能用 ORYKSA 或您的服务商翻译：",
-  "admin.trViaAi": "通过 AI 助手"
+  "admin.trViaAi": "通过 AI 助手",
+  "trAiOff": "您的 AI 助手可以翻译这封邮件：请管理员在“设置 → 翻译”中开启“使用 AI 助手翻译”。",
+  "trOryksa": "用 ORYKSA 翻译"
 }

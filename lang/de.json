@@ -291,7 +291,7 @@
   "trDone": "Von :from auf :to übersetzt.",
   "trOriginal": "Original anzeigen",
   "trFailed": "Übersetzung gerade nicht möglich. Versuche es später erneut.",
-  "trUnavailable": "Übersetzung ist in diesem Browser noch nicht verfügbar. Nutze Chrome oder bitte den Admin, die Cloudflare-Übersetzung zu aktivieren.",
+  "trUnavailable": "Übersetzung ist für dieses Postfach noch nicht aktiv. ORYKSA übersetzt deine eingehende Post, in jeder Sprache.",
   "trSame": "Diese E-Mail ist bereits auf :lang.",
   "admin.trTitle": "Übersetzung (Cloudflare Workers AI)",
   "admin.trHint": "Chrome übersetzt kostenlos direkt auf dem Computer des Lesers. Andere Browser nutzen Cloudflare Workers AI mit der Konto-ID und dem Token unten (kostenloses Tageskontingent). Token erstellen unter Cloudflare → My Profile → API Tokens → Vorlage Workers AI.",
@@ -644,5 +644,7 @@
   "admin.trAi": "Mit dem KI-Assistenten übersetzen",
   "admin.trAiHint": "Nachrichten übersetzt :name statt Cloudflare (jede Übersetzung zählt als Interaktion).",
   "admin.trAiNeeds": "Schalte zuerst den KI-Assistenten ein, um mit ORYKSA oder deinem Anbieter zu übersetzen:",
-  "admin.trViaAi": "über KI-Assistent"
+  "admin.trViaAi": "über KI-Assistent",
+  "trAiOff": "Dein KI-Assistent kann diese Nachricht übersetzen: bitte den Admin, „Mit dem KI-Assistenten übersetzen“ unter Einstellungen → Übersetzung einzuschalten.",
+  "trOryksa": "Mit ORYKSA übersetzen"
 }

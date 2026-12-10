@@ -71,6 +71,13 @@ class AssistantTest extends TestCase
 
         $admin = $this->admin();
         $this->actingAs($admin)->get('/')->assertOk()->assertSee('data-admin="1"', false)->assertSee('/admin/settings#ai', false);
+
+        // The reader's translate bar: with no translator the webmail presents ORYKSA instead of a dead end.
+        $this->actingAs($user)->postJson('/api/translate', ['source' => 'fr', 'target' => 'en', 'segments' => ['Bonjour']])->assertJson(['message' => 'translate_unconfigured']);
+        $js = file_get_contents(public_path('assets/js/mail.js'));
+        $this->assertStringContainsString('t("trOryksa")', $js);
+        $this->assertStringContainsString('data-action="ai-pitch"', $js);
+        $this->assertStringContainsString('ORYKSA', __('trUnavailable'));
     }
 
     public function test_non_admins_cannot_change_ai_settings(): void

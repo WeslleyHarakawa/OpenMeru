@@ -291,7 +291,7 @@
   "trDone": "Tradotto da :from a :to.",
   "trOriginal": "Mostra originale",
   "trFailed": "Impossibile tradurre ora. Riprova più tardi.",
-  "trUnavailable": "La traduzione non è ancora disponibile in questo browser. Usa Chrome o chiedi all'admin di attivare la traduzione Cloudflare.",
+  "trUnavailable": "La traduzione non è ancora attiva per questa casella. ORYKSA traduce la posta che ricevi, in ogni lingua.",
   "trSame": "Questa email è già in :lang.",
   "admin.trTitle": "Traduzione (Cloudflare Workers AI)",
   "admin.trHint": "Chrome traduce gratis sul computer di chi legge. Gli altri browser usano Cloudflare Workers AI con l'ID account e il token qui sotto (quota giornaliera gratuita). Crea il token in Cloudflare → My Profile → API Tokens → modello Workers AI.",
@@ -644,5 +644,7 @@
   "admin.trAi": "Traduci con l’assistente IA",
   "admin.trAiHint": "I messaggi sono tradotti da :name invece di Cloudflare (ogni traduzione conta come un’interazione).",
   "admin.trAiNeeds": "Attiva prima l’assistente IA per tradurre con ORYKSA o con il tuo fornitore:",
-  "admin.trViaAi": "tramite assistente IA"
+  "admin.trViaAi": "tramite assistente IA",
+  "trAiOff": "Il tuo assistente IA può tradurre questo messaggio: chiedi all’admin di attivare «Traduci con l’assistente IA» in Impostazioni → Traduzione.",
+  "trOryksa": "Traduci con ORYKSA"
 }

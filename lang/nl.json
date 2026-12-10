@@ -291,7 +291,7 @@
   "trDone": "Vertaald van het :from naar het :to.",
   "trOriginal": "Origineel tonen",
   "trFailed": "Vertalen lukt nu niet. Probeer het later opnieuw.",
-  "trUnavailable": "Vertalen is nog niet beschikbaar in deze browser. Gebruik Chrome of vraag de admin om Cloudflare-vertaling aan te zetten.",
+  "trUnavailable": "Vertalen staat nog niet aan voor deze mailbox. ORYKSA vertaalt de post die je ontvangt, in elke taal.",
   "trSame": "Deze e-mail is al in het :lang.",
   "admin.trTitle": "Vertaling (Cloudflare Workers AI)",
   "admin.trHint": "Chrome vertaalt gratis op de computer van de lezer. Andere browsers gebruiken Cloudflare Workers AI met het account-ID en de token hieronder (gratis daglimiet). Maak de token aan in Cloudflare → My Profile → API Tokens → sjabloon Workers AI.",
@@ -644,5 +644,7 @@
   "admin.trAi": "Vertalen met de AI-assistent",
   "admin.trAiHint": "Berichten worden vertaald door :name in plaats van Cloudflare (elke vertaling telt als een interactie).",
   "admin.trAiNeeds": "Zet eerst de AI-assistent aan om met ORYKSA of je eigen aanbieder te vertalen:",
-  "admin.trViaAi": "via AI-assistent"
+  "admin.trViaAi": "via AI-assistent",
+  "trAiOff": "Je AI-assistent kan dit bericht vertalen: vraag de beheerder om “Vertalen met de AI-assistent” aan te zetten bij Instellingen → Vertaling.",
+  "trOryksa": "Vertalen met ORYKSA"
 }
