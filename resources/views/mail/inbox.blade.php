@@ -52,7 +52,7 @@
           <button type="button" class="ai-btn" data-action="ai" data-task="improve"><i class="bi bi-magic"></i> <span data-i18n="aiImprove">{{ __('aiImprove') }}</span></button>
           <span class="ai-translate"><select id="aiLang" aria-label="{{ __('aiTranslate') }}"></select><button type="button" class="ai-btn" data-action="ai" data-task="translate"><i class="bi bi-translate"></i> <span data-i18n="aiTranslate">{{ __('aiTranslate') }}</span></button></span>
           <span class="ai-status" id="aiStatus" hidden></span>
-          <span class="ai-brand" id="aiBrand" hidden><i class="bi bi-stars"></i> <span data-i18n="aiWithOryksa">{{ __('aiWithOryksa') }}</span></span>
+          <span class="ai-brand" id="aiBrand" hidden><span class="oryksa-mark light" role="img" aria-label="ORYKSA"></span> <span data-i18n="aiWithOryksa">{{ __('aiWithOryksa') }}</span></span>
         </div>
         <p id="composeError" class="form-error" role="alert"></p>
         <div class="compose-actions">
@@ -75,7 +75,7 @@
     <div class="ai-pitch" id="aiPitch" hidden role="dialog" aria-modal="true" aria-labelledby="aiPitchTitle">
       <div class="ai-pitch-card">
         <button type="button" class="ai-pitch-close" data-action="ai-pitch-close" aria-label="{{ __('close') }}"><i class="bi bi-x-lg"></i></button>
-        <div class="ai-pitch-logo"><i class="bi bi-stars"></i></div>
+        <div class="ai-pitch-logo"><span class="oryksa-mark light" role="img" aria-label="ORYKSA"></span></div>
         <h3 id="aiPitchTitle" data-i18n="aiPitchTitle">{{ __('aiPitchTitle') }}</h3>
         <p data-i18n="aiPitchText">{{ __('aiPitchText') }}</p>
         <p class="ai-pitch-free" data-i18n="aiPitchFree">{{ __('aiPitchFree') }}</p>

@@ -68,6 +68,9 @@ class AssistantTest extends TestCase
         $page->assertSee('data-admin="0"', false);
         $page->assertSee('window.AI_ENABLED = false', false);
         $page->assertSee(config('ai.oryksa_signup'), false);
+        $page->assertSee('class="oryksa-mark light"', false); // the official ORYKSA mark, not a generic icon
+        $this->assertFileExists(public_path('assets/img/oryksa-mark-black.svg'));
+        $this->assertFileExists(public_path('assets/img/oryksa-mark-white.svg'));
 
         $admin = $this->admin();
         $this->actingAs($admin)->get('/')->assertOk()->assertSee('data-admin="1"', false)->assertSee('/admin/settings#ai', false);

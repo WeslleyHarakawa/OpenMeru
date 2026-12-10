@@ -169,7 +169,7 @@
       <div class="col-12">
         <div class="form-check form-switch">
           <input class="form-check-input" type="checkbox" role="switch" id="translate_ai" name="translate_ai" value="1" @checked($translate_ai) @disabled(! \App\Support\Assistant::configured())>
-          <label class="form-check-label" for="translate_ai"><strong>{{ __('admin.trAi') }}</strong></label>
+          <label class="form-check-label" for="translate_ai">@if (\App\Support\Assistant::provider() === 'oryksa')<span class="oryksa-mark" role="img" aria-label="ORYKSA"></span> @endif<strong>{{ __('admin.trAi') }}</strong></label>
         </div>
         <div class="hint mt-1">{{ \App\Support\Assistant::configured() ? __('admin.trAiHint', ['name' => \App\Support\Assistant::provider() === 'oryksa' ? 'ORYKSA' : (\App\Support\Assistant::PROVIDERS[\App\Support\Assistant::provider()]['name'] ?? '')]) : __('admin.trAiNeeds') }} @if (! \App\Support\Assistant::configured())<a href="#ai" data-pane-link="ai">{{ __('admin.menuAi') }}</a>@endif</div>
       </div>
@@ -236,7 +236,7 @@
       </div>
       <div class="col-md-6" id="aiOryksaBox" hidden>
         <div class="alert alert-light border mb-0">
-          <strong>ORYKSA</strong><br>{{ __('admin.aiOryksaHint') }}
+          <span class="oryksa-mark" role="img" aria-label="ORYKSA"></span> <strong>ORYKSA</strong><br>{{ __('admin.aiOryksaHint') }}
           <div class="mt-2"><a class="btn btn-sm btn-outline-primary" href="{{ config('ai.oryksa_signup') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> {{ __('admin.aiOryksaCreate') }}</a></div>
         </div>
       </div>

@@ -1149,3 +1149,10 @@ body[data-page="inbox"] { overflow: hidden; height: 100vh; height: 100dvh; displ
 .ai-state { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--bg); margin-bottom: 14px; font-weight: 600; }
 .ai-state i { color: var(--brand); font-size: 20px; }
 .translate-bar button i { margin-right: 2px; }
+
+/* ORYKSA brand mark (official SVG): dark mark on light theme, white mark on dark theme or on brand-coloured surfaces (.light). */
+.oryksa-mark { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.22em; background: url(../img/oryksa-mark-black.svg) center / contain no-repeat; }
+[data-theme="dark"] .oryksa-mark, .oryksa-mark.light { background-image: url(../img/oryksa-mark-white.svg); }
+.ai-pitch-logo .oryksa-mark { width: 32px; height: 32px; vertical-align: middle; }
+.ai-state .oryksa-mark { width: 22px; height: 22px; vertical-align: middle; }
+

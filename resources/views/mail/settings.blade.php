@@ -52,7 +52,7 @@
             <input type="hidden" name="signature_html" id="sigHtml" value="{{ $user->signature_html }}">
             <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
               <input class="form-control" id="sigInstruction" style="max-width:360px" placeholder="{{ __('aiSignaturePh') }}" data-i18n-ph="aiSignaturePh">
-              <button class="btn btn-outline-primary" type="button" id="sigCreate"><i class="bi bi-stars"></i> <span data-i18n="aiSignatureCreate">{{ __('aiSignatureCreate') }}</span></button>
+              <button class="btn btn-outline-primary" type="button" id="sigCreate"><span class="oryksa-mark" role="img" aria-label="ORYKSA"></span> <span data-i18n="aiSignatureCreate">{{ __('aiSignatureCreate') }}</span></button>
               <button class="btn btn-outline-secondary" type="button" id="sigRemove" @if (! $user->signature_html) hidden @endif data-i18n="aiSignatureRemove">{{ __('aiSignatureRemove') }}</button>
             </div>
             <div class="form-text mb-3" id="sigHint" data-i18n="aiSignatureHint">{{ __('aiSignatureHint') }}</div>
@@ -104,10 +104,10 @@
         @php($aiName = $aiOn ? (\App\Support\Assistant::provider() === 'oryksa' ? 'ORYKSA' : (\App\Support\Assistant::PROVIDERS[\App\Support\Assistant::provider()]['name'] ?? '')) : '')
         <section class="settings-pane" data-pane="ai" hidden>
           @if ($aiOn)
-            <div class="ai-state"><i class="bi bi-stars"></i> <span>{{ __('aiOn', ['name' => $aiName]) }}</span></div>
+            <div class="ai-state">@if ($aiName === 'ORYKSA')<span class="oryksa-mark" role="img" aria-label="ORYKSA"></span>@else<i class="bi bi-stars"></i>@endif <span>{{ __('aiOn', ['name' => $aiName]) }}</span></div>
             <p class="form-text">{{ __('aiSettingsLead') }}</p>
           @else
-            <div class="ai-state"><i class="bi bi-stars"></i> <span data-i18n="aiPitchTitle">{{ __('aiPitchTitle') }}</span></div>
+            <div class="ai-state"><span class="oryksa-mark" role="img" aria-label="ORYKSA"></span> <span data-i18n="aiPitchTitle">{{ __('aiPitchTitle') }}</span></div>
             <p class="form-text" data-i18n="aiPitchText">{{ __('aiPitchText') }}</p>
             <p class="fw-bold" data-i18n="aiPitchFree">{{ __('aiPitchFree') }}</p>
             @if ($user->is_admin)
