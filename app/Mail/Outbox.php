@@ -99,7 +99,9 @@ class Outbox
         $text = $this->withSignature($user, $data['body']);
         // Formatted body from the editor (already cleaned); plain text otherwise.
         $rich = HtmlSanitizer::clean($data['html'] ?? '');
-        $html = $rich !== '' ? $this->wrapHtml($rich.$this->signatureHtml($user)) : $this->toHtml($text);
+        $html = $rich !== ''
+            ? $this->wrapHtml($rich.$this->signatureHtml($user))
+            : ($user->signature_html ? $this->wrapHtml(nl2br(e(rtrim($data['body'])), false).$this->signatureHtml($user)) : $this->toHtml($text));
 
         $email = (new Email)
             ->from(new Address($user->email, $user->name))
@@ -132,6 +134,13 @@ class Outbox
         foreach ($uploads as $file) {
             $email->attachFromPath($file->getRealPath(), $file->getClientOriginalName(), $file->getMimeType());
         }
+        // Files already stored with the draft (a scheduled message keeps its attachments there).
+        foreach ($draft?->attachments ?? [] as $attachment) {
+            $path = storage_path('app/private/'.$attachment->path);
+            if (is_file($path)) {
+                $email->attachFromPath($path, $attachment->filename, $attachment->mime ?: null);
+            }
+        }
 
         (new Mailer(self::transport()))->send($email);
 
@@ -149,11 +158,12 @@ class Outbox
             'bcc' => $data['bcc'],
             'subject' => $data['subject'],
             'text_body' => $text,
-            'html_body' => $rich !== '' ? $rich.$this->signatureHtml($user) : null,
+            'html_body' => $rich !== '' ? $rich.$this->signatureHtml($user) : ($user->signature_html ? nl2br(e(rtrim($data['body'])), false).$this->signatureHtml($user) : null),
             'snippet' => Message::makeSnippet($text, null),
             'is_read' => true,
             'has_attachments' => count($uploads) > 0 || ($draft && $draft->attachments()->exists()),
             'date' => now(),
+            'scheduled_at' => null,
         ])->save();
 
         foreach ($uploads as $file) {
@@ -213,15 +223,40 @@ class Outbox
     private function withSignature(User $user, string $body): string
     {
         $signature = trim((string) $user->signature);
+        if ($signature === '' && $user->signature_html) {
+            // Text version of the styled signature, for mail clients that show plain text.
+            $signature = trim(html_entity_decode(strip_tags(preg_replace('#<(br|/p|/div|/li|/h[1-6])\s*/?>#i', "\n", (string) $user->signature_html)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $signature = preg_replace("/\n{3,}/", "\n\n", $signature) ?? $signature;
+        }
 
         return $signature === '' ? $body : rtrim($body)."\n\n-- \n".$signature;
     }
 
     private function signatureHtml(User $user): string
     {
+        if ($user->signature_html) {
+            return '<div style="margin-top:18px">'.$user->signature_html.'</div>';
+        }
         $signature = trim((string) $user->signature);
 
         return $signature === '' ? '' : '<p>-- <br>'.nl2br(e($signature), false).'</p>';
+    }
+
+    /** Sends a draft as it was saved (a scheduled message when its time comes). */
+    public function sendDraft(Message $draft): Message
+    {
+        $user = $draft->user;
+        $replyTo = $draft->in_reply_to ? Message::where('user_id', $user->id)->where('message_id', $draft->in_reply_to)->first() : null;
+        $data = [
+            'to' => $draft->to ?? [],
+            'cc' => $draft->cc ?? [],
+            'bcc' => $draft->bcc ?? [],
+            'subject' => (string) $draft->subject,
+            'body' => (string) $draft->text_body,
+            'html' => (string) $draft->html_body,
+        ];
+
+        return $this->send($user, $data, [], $replyTo, $draft);
     }
 
     private function wrapHtml(string $inner): string

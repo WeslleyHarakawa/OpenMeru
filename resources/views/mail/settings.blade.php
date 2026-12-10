@@ -24,6 +24,7 @@
           <a class="settings-tab" role="tab" href="#forwarding" data-tab="forwarding"><i class="bi bi-forward"></i> <span data-i18n="forwarding">{{ __('forwarding') }}</span></a>
           <a class="settings-tab" role="tab" href="#notify" data-tab="notify"><i class="bi bi-bell"></i> <span data-i18n="notifications">{{ __('notifications') }}</span></a>
           <a class="settings-tab" role="tab" href="#security" data-tab="security"><i class="bi bi-shield-lock"></i> <span data-i18n="security">{{ __('security') }}</span></a>
+          <a class="settings-tab" role="tab" href="#ai" data-tab="ai"><i class="bi bi-stars"></i> <span data-i18n="aiTab">{{ __('aiTab') }}</span></a>
           <a class="settings-tab danger" role="tab" href="#delete" data-tab="delete"><i class="bi bi-trash"></i> <span data-i18n="deleteAccount">{{ __('deleteAccount') }}</span></a>
         </div>
 
@@ -46,7 +47,15 @@
             <input class="form-control mb-1" name="recovery_email" type="email" value="{{ $user->recovery_email }}">
             <div class="form-text mb-3" data-i18n="recoveryHint">{{ __('recoveryHint') }}</div>
             <label class="form-label" data-i18n="signature">{{ __('signature') }}</label>
-            <textarea class="form-control mb-3" name="signature" rows="4" maxlength="2000">{{ $user->signature }}</textarea>
+            <textarea class="form-control mb-2" name="signature" rows="4" maxlength="2000">{{ $user->signature }}</textarea>
+            <div class="sig-preview" id="sigPreview">{!! $user->signature_html !!}</div>
+            <input type="hidden" name="signature_html" id="sigHtml" value="{{ $user->signature_html }}">
+            <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+              <input class="form-control" id="sigInstruction" style="max-width:360px" placeholder="{{ __('aiSignaturePh') }}" data-i18n-ph="aiSignaturePh">
+              <button class="btn btn-outline-primary" type="button" id="sigCreate"><i class="bi bi-stars"></i> <span data-i18n="aiSignatureCreate">{{ __('aiSignatureCreate') }}</span></button>
+              <button class="btn btn-outline-secondary" type="button" id="sigRemove" @if (! $user->signature_html) hidden @endif data-i18n="aiSignatureRemove">{{ __('aiSignatureRemove') }}</button>
+            </div>
+            <div class="form-text mb-3" id="sigHint" data-i18n="aiSignatureHint">{{ __('aiSignatureHint') }}</div>
             <button class="btn btn-primary" type="submit" data-i18n="save">{{ __('save') }}</button>
           </form>
         </section>
@@ -91,6 +100,24 @@
         </section>
 
         @include('mail.security-pane')
+        @php($aiOn = \App\Support\Assistant::configured())
+        @php($aiName = $aiOn ? (\App\Support\Assistant::provider() === 'oryksa' ? 'ORYKSA' : (\App\Support\Assistant::PROVIDERS[\App\Support\Assistant::provider()]['name'] ?? '')) : '')
+        <section class="settings-pane" data-pane="ai" hidden>
+          @if ($aiOn)
+            <div class="ai-state"><i class="bi bi-stars"></i> <span>{{ __('aiOn', ['name' => $aiName]) }}</span></div>
+            <p class="form-text">{{ __('aiSettingsLead') }}</p>
+          @else
+            <div class="ai-state"><i class="bi bi-stars"></i> <span data-i18n="aiPitchTitle">{{ __('aiPitchTitle') }}</span></div>
+            <p class="form-text" data-i18n="aiPitchText">{{ __('aiPitchText') }}</p>
+            <p class="fw-bold" data-i18n="aiPitchFree">{{ __('aiPitchFree') }}</p>
+            @if ($user->is_admin)
+              <a class="btn btn-primary" href="{{ url('/admin/settings') }}#ai"><i class="bi bi-gear"></i> <span data-i18n="aiPitchEnable">{{ __('aiPitchEnable') }}</span></a>
+            @else
+              <div class="alert alert-light border" data-i18n="aiPitchAsk">{{ __('aiPitchAsk') }}</div>
+            @endif
+          @endif
+          <p class="mt-3"><a href="{{ config('ai.oryksa_signup') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> <span data-i18n="aiPitchMore">{{ __('aiPitchMore') }}</span></a></p>
+        </section>
         <section class="settings-pane" data-pane="delete" hidden>
           @if ($user->is_admin)
             <p class="form-text" data-i18n="adminCannotDelete">{{ __('adminCannotDelete') }}</p>

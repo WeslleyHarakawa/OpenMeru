@@ -24,6 +24,7 @@ class Message extends Model
             'is_starred' => 'boolean',
             'has_attachments' => 'boolean',
             'date' => 'datetime',
+            'scheduled_at' => 'datetime',
         ];
     }
 
@@ -76,6 +77,7 @@ class Message extends Model
             'is_starred' => $this->is_starred,
             'has_attachments' => $this->has_attachments,
             'date' => optional($this->date)->toIso8601String(),
+            'scheduled_at' => optional($this->scheduled_at)->toIso8601String(),
         ];
     }
 

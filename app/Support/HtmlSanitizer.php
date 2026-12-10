@@ -14,7 +14,8 @@ class HtmlSanitizer
 {
     private const TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'a', 'ul', 'ol', 'li', 'blockquote', 'h1', 'h2', 'h3', 'span', 'div', 'pre', 'code'];
 
-    private const STYLES = ['color', 'background-color', 'text-align'];
+    // Colours and alignment from the editor, plus the typography a styled signature needs.
+    private const STYLES = ['color', 'background-color', 'text-align', 'font-size', 'font-family', 'font-weight', 'font-style', 'line-height', 'margin', 'padding', 'text-decoration', 'border-left', 'border-top', 'border-bottom'];
 
     public static function clean(?string $html): string
     {

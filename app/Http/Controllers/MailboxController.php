@@ -159,9 +159,40 @@ class MailboxController extends Controller
         return response()->json(['id' => $message->id, 'counts' => $this->counts($request)]);
     }
 
+    /** Saves the message as a draft that the dispatcher sends at send_at (owner's choice of date and time). */
+    public function schedule(Request $request): JsonResponse
+    {
+        $request->validate(['send_at' => ['required', 'date', 'after:now']]);
+        $data = $this->validateCompose($request, true);
+        $draft = $this->storeDraft($request, $data);
+        foreach ($request->file('attachments', []) as $file) {
+            $path = $file->store('attachments/'.$request->user()->id, 'local');
+            $draft->attachments()->create(['filename' => $file->getClientOriginalName(), 'mime' => $file->getMimeType(), 'size' => $file->getSize(), 'path' => $path]);
+        }
+        $draft->forceFill(['scheduled_at' => \Illuminate\Support\Carbon::parse($request->input('send_at')), 'has_attachments' => $draft->attachments()->exists()])->save();
+
+        return response()->json(['id' => $draft->id, 'scheduled_at' => $draft->scheduled_at->toIso8601String(), 'counts' => $this->counts($request)]);
+    }
+
+    /** Takes a scheduled draft back: it stays in the drafts, nothing is sent. */
+    public function unschedule(Request $request, int $id): JsonResponse
+    {
+        $draft = $this->find($request, $id);
+        $draft->forceFill(['scheduled_at' => null])->save();
+
+        return response()->json(['ok' => true, 'item' => $draft->summary()]);
+    }
+
     public function saveDraft(Request $request): JsonResponse
     {
         $data = $this->validateCompose($request, false);
+        $draft = $this->storeDraft($request, $data);
+
+        return response()->json(['id' => $draft->id, 'counts' => $this->counts($request)]);
+    }
+
+    private function storeDraft(Request $request, array $data): Message
+    {
         $user = $request->user();
         $draft = $request->filled('draft_id') ? $this->find($request, (int) $request->input('draft_id')) : new Message;
         if ($draft->exists && $draft->folder !== 'drafts') {
@@ -183,9 +214,10 @@ class MailboxController extends Controller
             'in_reply_to' => $request->input('reply_to_id') ? $this->find($request, (int) $request->input('reply_to_id'))->message_id : $draft->in_reply_to,
             'is_read' => true,
             'date' => now(),
+            'scheduled_at' => null,
         ])->save();
 
-        return response()->json(['id' => $draft->id, 'counts' => $this->counts($request)]);
+        return $draft;
     }
 
     public function attachment(Request $request, Attachment $attachment): StreamedResponse

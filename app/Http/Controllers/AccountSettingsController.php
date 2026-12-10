@@ -21,8 +21,12 @@ class AccountSettingsController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'signature' => ['nullable', 'string', 'max:2000'],
+            'signature_html' => ['nullable', 'string', 'max:20000'],
             'recovery_email' => ['nullable', 'email', 'max:255'],
         ]);
+        if (array_key_exists('signature_html', $data)) {
+            $data['signature_html'] = \App\Support\HtmlSanitizer::clean($data['signature_html']) ?: null;
+        }
         $request->user()->forceFill($data)->save();
 
         return response()->json(['ok' => true]);

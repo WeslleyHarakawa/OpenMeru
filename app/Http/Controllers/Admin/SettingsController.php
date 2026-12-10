@@ -37,6 +37,7 @@ class SettingsController extends Controller
                 'inbound_secret_set' => true,
                 'cf_account_id' => '0123456789abcdef0123456789abcdef',
                 'cf_ai_token_set' => true,
+                'translate_ai' => false,
                 'brand_name' => '',
                 'brand_primary' => Brand::DEFAULT_PRIMARY,
                 'brand_secondary' => Brand::DEFAULT_SECONDARY,
@@ -64,6 +65,7 @@ class SettingsController extends Controller
             'inbound_secret_set' => (string) config('inbound.secret') !== '',
             'cf_account_id' => Setting::get('cf_account_id'),
             'cf_ai_token_set' => (bool) Setting::get('cf_ai_token'),
+            'translate_ai' => Setting::get('translate_ai') === '1',
             'brand_name' => (string) Setting::get('brand_name'),
             'brand_primary' => Brand::primary(),
             'brand_secondary' => Brand::secondary(),
@@ -84,7 +86,9 @@ class SettingsController extends Controller
         $data = $request->validate([
             'cf_account_id' => ['nullable', 'string', 'regex:/^[a-f0-9]{32}$/i'],
             'cf_ai_token' => ['nullable', 'string', 'max:200'],
+            'translate_ai' => ['nullable', 'boolean'],
         ]);
+        Setting::put('translate_ai', $request->boolean('translate_ai') ? '1' : '0');
         Setting::put('cf_account_id', trim((string) ($data['cf_account_id'] ?? '')));
         if (filled($data['cf_ai_token'] ?? null)) {
             Setting::put('cf_ai_token', trim($data['cf_ai_token']));

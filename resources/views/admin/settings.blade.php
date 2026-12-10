@@ -166,9 +166,16 @@
         <label class="form-label" for="cf_ai_token">{{ __('admin.trToken') }}</label>
         <input class="form-control" id="cf_ai_token" name="cf_ai_token" type="password" autocomplete="new-password" placeholder="{{ $cf_ai_token_set ? __('admin.trTokenKeep') : '' }}">
       </div>
+      <div class="col-12">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" role="switch" id="translate_ai" name="translate_ai" value="1" @checked($translate_ai) @disabled(! \App\Support\Assistant::configured())>
+          <label class="form-check-label" for="translate_ai"><strong>{{ __('admin.trAi') }}</strong></label>
+        </div>
+        <div class="hint mt-1">{{ \App\Support\Assistant::configured() ? __('admin.trAiHint', ['name' => \App\Support\Assistant::provider() === 'oryksa' ? 'ORYKSA' : (\App\Support\Assistant::PROVIDERS[\App\Support\Assistant::provider()]['name'] ?? '')]) : __('admin.trAiNeeds') }} @if (! \App\Support\Assistant::configured())<a href="#ai" data-pane-link="ai">{{ __('admin.menuAi') }}</a>@endif</div>
+      </div>
       <div class="col-12 d-flex align-items-center gap-3">
         <button class="btn btn-primary" type="submit">{{ __('admin.trSave') }}</button>
-        <span class="pill {{ $cf_account_id && $cf_ai_token_set ? 'on' : 'off' }}">{{ $cf_account_id && $cf_ai_token_set ? __('admin.trOn') : __('admin.trOff') }}</span>
+        <span class="pill {{ ($cf_account_id && $cf_ai_token_set) || \App\Support\Translator::viaAssistant() ? 'on' : 'off' }}">{{ \App\Support\Translator::viaAssistant() ? __('admin.trViaAi') : (($cf_account_id && $cf_ai_token_set) ? __('admin.trOn') : __('admin.trOff')) }}</span>
       </div>
     </form>
   </section>

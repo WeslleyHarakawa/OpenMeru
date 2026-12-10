@@ -15,7 +15,10 @@ use RuntimeException;
  */
 class Assistant
 {
-    public const TASKS = ['write', 'reply', 'improve', 'translate', 'summarize'];
+    public const TASKS = ['write', 'reply', 'forward', 'improve', 'translate', 'summarize', 'signature'];
+
+    /** Tasks that only ORYKSA delivers (its showcase). */
+    public const ORYKSA_ONLY = ['signature'];
 
     /** key => [name, chat endpoint (null = special), default model, where to get a key] */
     public const PROVIDERS = [
@@ -59,6 +62,9 @@ class Assistant
         }
         $context = self::context($input['message'] ?? null);
         $provider = self::provider();
+        if (in_array($task, self::ORYKSA_ONLY, true) && $provider !== 'oryksa') {
+            throw new RuntimeException('ai_oryksa_only');
+        }
         $key = (string) Setting::get('ai_key');
 
         if ($provider === 'oryksa') {
@@ -76,6 +82,41 @@ class Assistant
     public static function endpoint(string $provider): string
     {
         return (string) (config('ai.endpoints.'.$provider) ?: self::PROVIDERS[$provider]['url']);
+    }
+
+    /**
+     * Translation through the assistant (Settings → Translation → "Translate with the assistant").
+     * All pieces go in one call with numbered markers; the answer is split back on them.
+     *
+     * @param  string[]  $segments
+     * @return string[]
+     */
+    public static function translateSegments(array $segments, string $from, string $to, string $locale): array
+    {
+        $joined = '';
+        foreach (array_values($segments) as $i => $text) {
+            $joined .= "\n[[".($i + 1)."]]\n".$text;
+        }
+        $language = Locales::ALL[$to][0] ?? $to;
+        $out = self::run('translate', [
+            'draft' => $joined,
+            'target_lang' => $language,
+            'instruction' => 'The text is split in numbered parts marked [[1]], [[2]]…; keep every marker exactly, in the same order, and translate the text of each part.',
+        ], $locale)['text'];
+        $parts = preg_split('/\s*\[\[(\d+)\]\]\s*/', $out, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY) ?: [];
+        $byNumber = [];
+        for ($k = 0; $k + 1 < count($parts); $k += 2) {
+            $byNumber[(int) $parts[$k]] = trim($parts[$k + 1]);
+        }
+        $result = [];
+        foreach (array_values($segments) as $i => $text) {
+            if (! isset($byNumber[$i + 1])) {
+                throw new RuntimeException('translate_failed:ai_markers');
+            }
+            $result[$i] = $byNumber[$i + 1];
+        }
+
+        return $result;
     }
 
     /** @return array{subject: ?string, from: ?string, body: ?string} */
@@ -106,6 +147,8 @@ class Assistant
         $user = match ($task) {
             'write' => "Write an email.".($instruction !== '' ? " Instructions: {$instruction}" : '').($draft !== '' ? "\nNotes or a rough draft to base it on:\n{$draft}" : ''),
             'reply' => "Write a reply to the message below.".($instruction !== '' ? " Instructions: {$instruction}" : ' Be helpful and to the point.').($draft !== '' ? "\nPoints to include:\n{$draft}" : '')."\n\n{$original}",
+            'forward' => "Write a short note (2 to 4 sentences) to send along with the forwarded message below, explaining why it is being forwarded and what the reader should do with it.".($instruction !== '' ? " Instructions: {$instruction}" : '').($draft !== '' ? "\nNotes from the sender:\n{$draft}" : '')."\n\n{$original}",
+            'signature' => "Create a tasteful HTML email signature for ".($input['name'] ?? '')." <".($input['email'] ?? '').">. Use only inline styles, no images, no scripts, no tables wider than 520px; allowed tags: div, p, span, strong, em, a, br. Include the name, the email as a mailto link and whatever the instructions add (role, company, phone, website, a short tagline). Return only the HTML fragment.".($instruction !== '' ? " Instructions: {$instruction}" : '').($draft !== '' ? "\nCurrent signature text:\n{$draft}" : ''),
             'improve' => "Improve this email: fix spelling and grammar, make it clear and polite, keep its meaning, tone and language. Return only the improved text.".($instruction !== '' ? " Also: {$instruction}" : '')."\n\n{$draft}",
             'translate' => 'Translate this email to '.(trim((string) ($input['target_lang'] ?? '')) ?: $language).'. Keep formatting and line breaks; return only the translation.'."\n\n".($draft !== '' ? $draft : (string) $context['body']),
             'summarize' => "Summarize the message below in {$language}, in 3 to 5 short bullet points (plain text, one per line, no markdown). If it asks the reader to do something, say what and by when.\n\n{$original}",
@@ -172,6 +215,7 @@ class Assistant
             'instruction' => $input['instruction'] ?? null,
             'draft' => $input['draft'] ?? null,
             'context' => $context,
+            'user' => ['name' => $input['name'] ?? null, 'email' => $input['email'] ?? null],
         ]);
         if ($response->status() === 402) {
             throw new QuotaException((string) $response->json('upgrade_url'));

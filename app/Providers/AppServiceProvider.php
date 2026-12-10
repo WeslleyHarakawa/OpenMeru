@@ -46,6 +46,11 @@ class AppServiceProvider extends ServiceProvider
                 } catch (\Throwable) {
                     // Never let the updater break a page.
                 }
+                try {
+                    \App\Support\ScheduledSends::maybeRun();
+                } catch (\Throwable) {
+                    // A failed scheduled send is logged by the dispatcher itself.
+                }
             });
         }
     }

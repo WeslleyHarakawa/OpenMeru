@@ -19,7 +19,7 @@ class AuthenticateApiToken
     public const ATTRIBUTE = 'api_token';
 
     /** Paths a token may use. Everything else answers 403 "token_scope". */
-    private const SCOPE = ['api/me', 'api/messages', 'api/messages/*', 'api/send', 'api/drafts', 'api/translate', 'api/ai', 'api/notifications', 'attachments/*', 'img'];
+    private const SCOPE = ['api/me', 'api/messages', 'api/messages/*', 'api/send', 'api/drafts', 'api/schedule', 'api/translate', 'api/ai', 'api/notifications', 'attachments/*', 'img'];
 
     public function handle(Request $request, Closure $next): Response
     {

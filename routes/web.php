@@ -103,6 +103,8 @@ Route::middleware(['auth', 'mailbox.active'])->group(function () {
     Route::delete('/api/messages/{id}', [MailboxController::class, 'destroy'])->whereNumber('id');
     Route::post('/api/send', [MailboxController::class, 'send'])->middleware('throttle:30,1');
     Route::post('/api/drafts', [MailboxController::class, 'saveDraft']);
+    Route::post('/api/schedule', [MailboxController::class, 'schedule'])->middleware('throttle:30,1');
+    Route::post('/api/messages/{id}/unschedule', [MailboxController::class, 'unschedule'])->whereNumber('id');
     Route::get('/attachments/{attachment}', [MailboxController::class, 'attachment'])->name('attachments.show');
     Route::get('/img', [ImageProxyController::class, 'show'])->middleware('throttle:600,1')->name('img.proxy');
 

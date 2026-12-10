@@ -22,7 +22,13 @@ class Translator
 
     public static function configured(): bool
     {
-        return Setting::get('cf_account_id') && Setting::get('cf_ai_token');
+        return self::viaAssistant() || (Setting::get('cf_account_id') && Setting::get('cf_ai_token'));
+    }
+
+    /** Settings → Translation: translate with the assistant (ORYKSA or the configured provider) instead of Cloudflare. */
+    public static function viaAssistant(): bool
+    {
+        return Setting::get('translate_ai') === '1' && Assistant::configured();
     }
 
     /**
@@ -56,6 +62,17 @@ class Translator
             } else {
                 $missing[$n] = $text;
             }
+        }
+
+        if ($missing && self::viaAssistant()) {
+            foreach (array_chunk($missing, 40, true) as $batch) {
+                $translated = Assistant::translateSegments(array_values($batch), $from, $to, app()->getLocale());
+                foreach (array_keys($batch) as $k => $n) {
+                    Cache::put(self::key($batch[$n], $from, $to), $translated[$k], now()->addDays(30));
+                    $results[$n] = $translated[$k];
+                }
+            }
+            $missing = [];
         }
 
         foreach (array_chunk($missing, 8, true) as $batch) {

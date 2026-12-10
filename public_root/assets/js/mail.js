@@ -274,6 +274,7 @@
     loading: false,
     draftId: null,
     replyToId: null,
+    forwardOfId: null,
     files: []
   };
 
@@ -344,7 +345,7 @@
         '<span class="unread-dot" aria-hidden="true"></span>' +
         '<span class="mono" style="background:' + av.bg + '">' + esc(av.text) + "</span>" +
         '<span class="row-main"><span class="row-top"><strong>' + esc(who) + "</strong><time>" + esc(formatWhen(m.date)) + "</time></span>" +
-        '<span class="row-sub"><b>' + esc(m.subject || t("noSubject")) + "</b></span>" +
+        '<span class="row-sub"><b>' + esc(m.subject || t("noSubject")) + "</b>" + (m.scheduled_at ? '<span class="row-sched"><i class="bi bi-clock"></i>' + esc(formatWhen(m.scheduled_at)) + "</span>" : "") + "</span>" +
         '<span class="snippet">' + esc(m.snippet || "") + "</span></span>" +
         (m.has_attachments ? '<i class="bi bi-paperclip clip"></i>' : "<span></span>") +
         '<button class="star ' + (m.is_starred ? "on" : "") + '" data-action="star" data-id="' + m.id + '" aria-label="star"><i class="bi ' + (m.is_starred ? "bi-star-fill" : "bi-star") + '"></i></button>' +
@@ -562,7 +563,9 @@
     const outgoing = m.folder === "sent" || m.folder === "drafts";
     const av = avatar(m.from_name, m.from_email);
     const bannerKey = { drafts: "draftBanner", spam: "spamBanner", trash: "trashBanner", archive: "archiveBanner" }[m.folder];
-    const banner = bannerKey ? '<div class="banner">' + esc(t(bannerKey)) + "</div>" : "";
+    const banner = m.scheduled_at
+      ? '<div class="banner sched"><i class="bi bi-clock"></i> ' + esc(t("scheduledBanner").replace(":when", formatWhen(m.scheduled_at, true))) + '<button type="button" data-action="unschedule" data-id="' + m.id + '">' + esc(t("cancelSchedule")) + "</button></div>"
+      : (bannerKey ? '<div class="banner">' + esc(t(bannerKey)) + "</div>" : "");
     const toLine = outgoing || (m.to || []).length > 1 || !(m.to || []).some((a) => bareAddress(a) === me.email)
       ? esc(t("to")) + " " + esc(displayList(m.to)) + ((m.cc || []).length ? " · " + esc(t("cc")) + " " + esc(displayList(m.cc)) : "")
       : esc(t("toMe")) + ((m.cc || []).length ? " · " + esc(t("cc")) + " " + esc(displayList(m.cc)) : "");
@@ -781,6 +784,7 @@
     state.mode = "compose";
     state.draftId = data.draftId || null;
     state.replyToId = data.replyToId || null;
+    state.forwardOfId = data.forwardOfId || null;
     state.files = [];
     document.getElementById("composeTo").value = data.to || "";
     document.getElementById("composeCc").value = data.cc || "";
@@ -817,7 +821,9 @@
     state.mode = "mail";
     state.draftId = null;
     state.replyToId = null;
+    state.forwardOfId = null;
     state.files = [];
+    document.getElementById("schedPop").hidden = true;
     render();
   }
 
@@ -871,6 +877,27 @@
     } finally {
       btn.disabled = false;
       btn.querySelector("span").textContent = t("send");
+    }
+  }
+
+  async function scheduleCompose() {
+    const errorEl = document.getElementById("composeError");
+    const when = document.getElementById("schedAt").value;
+    if (!when || new Date(when).getTime() < Date.now() + 60 * 1000) return (errorEl.textContent = t("sendLaterInvalid"));
+    const to = document.getElementById("composeTo").value.trim(), cc = document.getElementById("composeCc").value.trim(), bcc = document.getElementById("composeBcc").value.trim();
+    if (!to && !cc && !bcc) return (errorEl.textContent = t("needTo"));
+    errorEl.textContent = "";
+    const form = composeForm();
+    form.append("send_at", new Date(when).toISOString());
+    state.files.forEach((file) => form.append("attachments[]", file));
+    try {
+      const data = await api("POST", "/api/schedule", form);
+      state.counts = data.counts;
+      toast(t("scheduledOk").replace(":when", formatWhen(data.scheduled_at, true)));
+      closeCompose();
+      if (state.folder === "drafts") loadList();
+    } catch (e) {
+      if (e.message !== "auth") errorEl.textContent = composeErrorText(e);
     }
   }
 
@@ -976,7 +1003,7 @@
         const fwdHtml = window.Quill
           ? "<p><br></p><p>" + esc(header.trim()).replace(/\n/g, "<br>") + "</p>" + (m.html_body ? m.html_body : "<p>" + esc(text).replace(/\n/g, "<br>") + "</p>")
           : "";
-        openCompose({ subject: prefixed("Fwd: ", m.subject), body: header + text, html: fwdHtml });
+        openCompose({ subject: prefixed("Fwd: ", m.subject), body: header + text, html: fwdHtml, forwardOfId: m.id });
       } else if (action === "edit-draft" && m) {
         openCompose({
           draftId: m.id,
@@ -996,6 +1023,27 @@
         runAi(el.dataset.task, el);
       } else if (action === "ai-pitch-close") {
         hideAiPitch();
+      } else if (action === "send-later") {
+        const pop = document.getElementById("schedPop");
+        const input = document.getElementById("schedAt");
+        const soon = new Date(Date.now() + 60 * 60 * 1000);
+        soon.setSeconds(0, 0);
+        const pad = (n) => String(n).padStart(2, "0");
+        const local = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+        input.min = local(new Date(Date.now() + 5 * 60 * 1000));
+        if (!input.value) input.value = local(soon);
+        pop.hidden = !pop.hidden;
+        if (!pop.hidden) input.focus();
+      } else if (action === "schedule-cancel") {
+        document.getElementById("schedPop").hidden = true;
+      } else if (action === "schedule-confirm") {
+        scheduleCompose();
+      } else if (action === "unschedule" && m) {
+        const out = await api("POST", "/api/messages/" + m.id + "/unschedule");
+        state.detail = Object.assign({}, state.detail, out.item);
+        toast(t("scheduleCancelled"));
+        render();
+        loadList();
       } else if (action === "ai-summarize" && m) {
         summarize(m, el);
       } else if (action === "save-draft") {
@@ -1195,6 +1243,8 @@
     bar.hidden = false;
     bar.classList.toggle("off", !window.AI_ENABLED);
     document.getElementById("aiReplyBtn").hidden = !state.replyToId;
+    document.getElementById("aiForwardBtn").hidden = !state.forwardOfId;
+    document.getElementById("aiBrand").hidden = window.AI_PROVIDER !== "oryksa";
     document.getElementById("aiInstruction").value = "";
     aiStatus("");
     const sel = document.getElementById("aiLang");
@@ -1222,6 +1272,7 @@
     if (code === "ai_bad_key") return t("aiBadKey");
     if (code === "ai_unconfigured") return t("aiUnconfigured");
     if (code === "ai_rate_limited") return t("aiRateLimited");
+    if (code === "ai_oryksa_only") return t("aiOryksaOnly");
     return t("aiFailed") + (e && e.data && e.data.detail ? " (" + e.data.detail + ")" : "");
   }
 
@@ -1229,14 +1280,16 @@
   // the assistant only reads and rewrites the user's part, and the quote stays below the result.
   function splitOwn() {
     const body = getBody();
-    const marker = " " + t("wrote") + "\n";
-    const at = body.text.indexOf(marker);
+    // A reply quotes with "… wrote:"; a forward starts with the "Forwarded message" header.
+    const wroteAt = body.text.indexOf(" " + t("wrote") + "\n");
+    const fwdAt = body.text.indexOf(t("forwarded"));
+    const at = [wroteAt, fwdAt].filter((i) => i !== -1).sort((x, y) => x - y)[0] ?? -1;
     const own = at === -1 ? body.text : body.text.slice(0, body.text.lastIndexOf("\n", at) === -1 ? at : body.text.lastIndexOf("\n", at));
     let quoteText = at === -1 ? "" : body.text.slice(own.length);
     let quoteHtml = "";
     if (editor && at !== -1) {
       const blocks = [...editor.root.children];
-      const start = blocks.findIndex((el) => el.tagName === "P" && el.innerText.trim().endsWith(t("wrote")));
+      const start = blocks.findIndex((el) => el.tagName === "P" && (el.innerText.trim().endsWith(t("wrote")) || el.innerText.trim().startsWith(t("forwarded"))));
       if (start !== -1) quoteHtml = "<p><br></p>" + blocks.slice(start).map((el) => el.outerHTML).join("");
     }
     return { own: own, quoteText: quoteText, quoteHtml: quoteHtml };
@@ -1245,7 +1298,7 @@
   // No assistant yet: present ORYKSA. Admins get the button to turn it on; everyone else is asked to tell the admin.
   function showAiPitch() {
     const box = document.getElementById("aiPitch");
-    if (!box) return;
+    if (!box) { location.hash = "#ai"; return; }
     document.getElementById("aiPitchAdmin").hidden = !me.isAdmin;
     document.getElementById("aiPitchAsk").hidden = me.isAdmin;
     box.hidden = false;
@@ -1263,7 +1316,7 @@
     const parts = splitOwn();
     const payload = { task: task, instruction: document.getElementById("aiInstruction").value, draft: parts.own.trim() };
     if (task === "translate") payload.target_lang = langName(document.getElementById("aiLang").value);
-    if (state.replyToId) payload.message_id = state.replyToId;
+    if (state.replyToId || state.forwardOfId) payload.message_id = state.replyToId || state.forwardOfId;
     if ((task === "improve" || task === "translate") && !parts.own.trim()) {
       aiStatus(t("aiNeedText"), true);
       return;
@@ -1342,7 +1395,7 @@
   // ---- Settings page (/settings) ----
   function settingsPage() {
     const errorEl = document.getElementById("settingsError");
-    const tabs = ["profile", "password", "forwarding", "notify", "delete"];
+    const tabs = ["profile", "password", "forwarding", "notify", "security", "ai", "delete"];
 
     function showTab(tab) {
       if (!tabs.includes(tab)) tab = "profile";
@@ -1418,7 +1471,7 @@
       event.preventDefault();
       const f = event.target;
       try {
-        await api("PUT", "/api/account/profile", { name: f.name.value.trim(), recovery_email: f.recovery_email.value.trim() || null, signature: f.signature.value });
+        await api("PUT", "/api/account/profile", { name: f.name.value.trim(), recovery_email: f.recovery_email.value.trim() || null, signature: f.signature.value, signature_html: f.signature_html.value || null });
         me.name = f.name.value.trim();
         document.getElementById("whoName").textContent = me.name;
         errorEl.textContent = "";
@@ -1427,6 +1480,35 @@
         errorEl.textContent = errorText(e);
       }
     });
+
+    // ---- Styled signature, made by ORYKSA (its showcase: other providers answer ai_oryksa_only) ----
+    const sigCreate = document.getElementById("sigCreate");
+    if (sigCreate) {
+      const preview = document.getElementById("sigPreview"), hidden = document.getElementById("sigHtml"), remove = document.getElementById("sigRemove"), hint = document.getElementById("sigHint");
+      sigCreate.addEventListener("click", async () => {
+        if (!window.AI_ENABLED) return showAiPitch();
+        sigCreate.disabled = true;
+        hint.textContent = t("aiWorking");
+        try {
+          const out = await api("POST", "/api/ai", { task: "signature", instruction: document.getElementById("sigInstruction").value, draft: document.querySelector("#profileForm [name=signature]").value });
+          preview.innerHTML = out.html || "";
+          hidden.value = out.html || "";
+          remove.hidden = !out.html;
+          hint.textContent = out.html ? t("aiSignatureReady") : t("aiFailed");
+        } catch (e) {
+          hint.textContent = aiErrorText(e);
+          if (e.data && e.data.message === "ai_oryksa_only" && e.data.signup_url) hint.innerHTML += ' <a href="' + esc(e.data.signup_url) + '" target="_blank" rel="noopener">' + esc(t("aiPitchMore")) + "</a>";
+        } finally {
+          sigCreate.disabled = false;
+        }
+      });
+      remove.addEventListener("click", () => {
+        preview.innerHTML = "";
+        hidden.value = "";
+        remove.hidden = true;
+        hint.textContent = t("aiSignatureHint");
+      });
+    }
 
     // ---- Security: API tokens for connectors ----
     const tokenForm = document.getElementById("tokenCreateForm");
