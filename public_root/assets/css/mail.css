@@ -1114,3 +1114,17 @@ body[data-page="inbox"] { overflow: hidden; height: 100vh; height: 100dvh; displ
 .ai-status.err { color: #b42318; }
 .ai-summary { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
 .ai-summary b { display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+
+/* ORYKSA pitch: shown when an assistant button is pressed and no assistant is configured yet. */
+.ai-pitch { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(20, 20, 24, .45); backdrop-filter: blur(2px); }
+.ai-pitch[hidden] { display: none; }
+.ai-pitch-card { position: relative; width: min(460px, 100%); padding: 28px 26px 22px; border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.25); text-align: center; }
+.ai-pitch-close { position: absolute; top: 10px; right: 10px; border: 0; background: transparent; color: var(--muted); font-size: 16px; width: 36px; height: 36px; border-radius: 10px; }
+.ai-pitch-close:hover { background: var(--bg); color: var(--ink); }
+.ai-pitch-logo { width: 54px; height: 54px; margin: 0 auto 12px; border-radius: 16px; display: grid; place-items: center; background: var(--primary, #c8102e); color: #fff; font-size: 26px; }
+.ai-pitch-card h3 { margin: 0 0 8px; font-size: 20px; }
+.ai-pitch-card p { margin: 0 0 10px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.ai-pitch-free { font-weight: 700; color: var(--ink) !important; }
+.ai-pitch-ask { padding: 10px 12px; border-radius: 10px; background: var(--bg); color: var(--ink) !important; }
+.ai-pitch-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.ai-pitch-admin { width: auto !important; height: 44px; padding: 0 18px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }

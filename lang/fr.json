@@ -614,5 +614,11 @@
   "aiUnconfigured": "Aucun assistant configuré.",
   "aiRateLimited": "Trop de requêtes, réessayez dans un instant.",
   "aiFailed": "L’assistant n’a pas pu répondre.",
-  "aiRemaining": ":n interactions restantes cette semaine."
+  "aiRemaining": ":n interactions restantes cette semaine.",
+  "aiPitchTitle": "Écrire avec l’IA, avec ORYKSA",
+  "aiPitchText": "ORYKSA est l’assistant intégré à OpenMeru : il rédige vos e-mails, prépare des réponses, améliore et traduit votre texte et résume les longs messages, dans votre langue.",
+  "aiPitchFree": "Les 90 premières interactions de chaque semaine sont gratuites.",
+  "aiPitchAsk": "Cette boîte n’a pas encore l’assistant. Demandez à votre administrateur de l’activer dans Admin → Réglages → Assistant IA.",
+  "aiPitchEnable": "Activer maintenant",
+  "aiPitchMore": "À propos d’ORYKSA"
 }

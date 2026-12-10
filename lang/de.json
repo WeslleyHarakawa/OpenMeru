@@ -614,5 +614,11 @@
   "aiUnconfigured": "Kein Assistent eingerichtet.",
   "aiRateLimited": "Zu viele Anfragen, versuch es gleich noch einmal.",
   "aiFailed": "Der Assistent konnte nicht antworten.",
-  "aiRemaining": "Noch :n Interaktionen diese Woche."
+  "aiRemaining": "Noch :n Interaktionen diese Woche.",
+  "aiPitchTitle": "Mit KI schreiben, mit ORYKSA",
+  "aiPitchText": "ORYKSA ist der Assistent in OpenMeru: er schreibt deine E-Mails, entwirft Antworten, verbessert und übersetzt deinen Text und fasst lange Nachrichten zusammen, in deiner Sprache.",
+  "aiPitchFree": "Die ersten 90 Interaktionen pro Woche sind kostenlos.",
+  "aiPitchAsk": "Dieses Postfach hat den Assistenten noch nicht. Bitte deinen Administrator, ihn unter Admin → Einstellungen → KI-Assistent einzuschalten.",
+  "aiPitchEnable": "Jetzt einschalten",
+  "aiPitchMore": "Über ORYKSA"
 }

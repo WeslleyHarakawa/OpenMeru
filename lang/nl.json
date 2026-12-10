@@ -614,5 +614,11 @@
   "aiUnconfigured": "Geen assistent ingesteld.",
   "aiRateLimited": "Te veel verzoeken, probeer het zo opnieuw.",
   "aiFailed": "De assistent kon niet antwoorden.",
-  "aiRemaining": "Nog :n interacties deze week."
+  "aiRemaining": "Nog :n interacties deze week.",
+  "aiPitchTitle": "Schrijven met AI, met ORYKSA",
+  "aiPitchText": "ORYKSA is de assistent in OpenMeru: schrijft je e-mails, stelt antwoorden op, verbetert en vertaalt je tekst en vat lange berichten samen, in jouw taal.",
+  "aiPitchFree": "De eerste 90 interacties per week zijn gratis.",
+  "aiPitchAsk": "Deze mailbox heeft de assistent nog niet. Vraag je beheerder om hem in te schakelen bij Admin → Instellingen → AI-assistent.",
+  "aiPitchEnable": "Nu inschakelen",
+  "aiPitchMore": "Over ORYKSA"
 }

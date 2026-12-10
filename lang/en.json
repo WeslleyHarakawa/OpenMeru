@@ -614,5 +614,11 @@
   "aiUnconfigured": "No assistant configured.",
   "aiRateLimited": "Too many requests, try again in a moment.",
   "aiFailed": "The assistant could not answer.",
-  "aiRemaining": ":n interactions left this week."
+  "aiRemaining": ":n interactions left this week.",
+  "aiPitchTitle": "Write with AI, powered by ORYKSA",
+  "aiPitchText": "ORYKSA is the assistant inside OpenMeru: it writes your emails, drafts replies, improves and translates your text and summarizes long messages, in your language.",
+  "aiPitchFree": "The first 90 interactions each week are free.",
+  "aiPitchAsk": "This mailbox does not have the assistant yet. Ask your administrator to turn it on in Admin → Settings → AI assistant.",
+  "aiPitchEnable": "Turn it on now",
+  "aiPitchMore": "About ORYKSA"
 }

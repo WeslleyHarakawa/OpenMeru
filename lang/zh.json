@@ -614,5 +614,11 @@
   "aiUnconfigured": "未配置助手。",
   "aiRateLimited": "请求过多，请稍后再试。",
   "aiFailed": "助手无法回答。",
-  "aiRemaining": "本周剩余 :n 次交互。"
+  "aiRemaining": "本周剩余 :n 次交互。",
+  "aiPitchTitle": "用 AI 写邮件，由 ORYKSA 提供",
+  "aiPitchText": "ORYKSA 是 OpenMeru 内置的助手：用您的语言撰写邮件、起草回复、润色和翻译文本，并总结长邮件。",
+  "aiPitchFree": "每周前 90 次交互免费。",
+  "aiPitchAsk": "此邮箱尚未开启助手。请管理员在“管理 → 设置 → AI 助手”中开启。",
+  "aiPitchEnable": "立即开启",
+  "aiPitchMore": "关于 ORYKSA"
 }

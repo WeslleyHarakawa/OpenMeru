@@ -6,7 +6,7 @@
   <title>{{ \App\Support\Brand::name() }}</title>
   <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" integrity="sha384-ecIckRi4QlKYya/FQUbBUjS4qp65jF/J87Guw5uzTbO1C1Jfa/6kYmd6dXUF6D7i" crossorigin="anonymous" rel="stylesheet">
 </head>
-<body data-page="inbox" data-email="{{ $user->email }}" data-name="{{ $user->name }}">
+<body data-page="inbox" data-email="{{ $user->email }}" data-name="{{ $user->name }}" data-admin="{{ $user->is_admin ? 1 : 0 }}" data-oryksa="{{ config('ai.oryksa_signup') }}">
   @include('partials.demo-bar')
   @include('partials.impersonating')
   @include('partials.mailbox-bar', ['user' => $user])
@@ -61,6 +61,21 @@
         </div>
       </form>
     </section>
+    <div class="ai-pitch" id="aiPitch" hidden role="dialog" aria-modal="true" aria-labelledby="aiPitchTitle">
+      <div class="ai-pitch-card">
+        <button type="button" class="ai-pitch-close" data-action="ai-pitch-close" aria-label="{{ __('close') }}"><i class="bi bi-x-lg"></i></button>
+        <div class="ai-pitch-logo"><i class="bi bi-stars"></i></div>
+        <h3 id="aiPitchTitle" data-i18n="aiPitchTitle">{{ __('aiPitchTitle') }}</h3>
+        <p data-i18n="aiPitchText">{{ __('aiPitchText') }}</p>
+        <p class="ai-pitch-free" data-i18n="aiPitchFree">{{ __('aiPitchFree') }}</p>
+        <p class="ai-pitch-ask" id="aiPitchAsk" data-i18n="aiPitchAsk" hidden>{{ __('aiPitchAsk') }}</p>
+        <div class="ai-pitch-actions">
+          <a class="btn-go ai-pitch-admin" id="aiPitchAdmin" href="{{ url('/admin/settings') }}#ai" hidden><i class="bi bi-gear"></i> <span data-i18n="aiPitchEnable">{{ __('aiPitchEnable') }}</span></a>
+          <a class="btn-quiet" href="{{ config('ai.oryksa_signup') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> <span data-i18n="aiPitchMore">{{ __('aiPitchMore') }}</span></a>
+          <button type="button" class="btn-quiet" data-action="ai-pitch-close" data-i18n="close">{{ __('close') }}</button>
+        </div>
+      </div>
+    </div>
     @include('partials.footer')
     <div class="backdrop" id="backdrop"></div>
   </div>

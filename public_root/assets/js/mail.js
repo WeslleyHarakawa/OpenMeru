@@ -244,7 +244,7 @@
   if (page !== "inbox" && page !== "settings") return;
 
   // ---- Shared by the inbox and the settings page ----
-  const me = { email: document.body.dataset.email, name: document.body.dataset.name };
+  const me = { email: document.body.dataset.email, name: document.body.dataset.name, isAdmin: document.body.dataset.admin === "1" };
   const shell = document.querySelector(".shell");
   const pushSupported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   let pushKey = null;
@@ -581,7 +581,7 @@
       (!outgoing ? '<button class="tool-btn" data-action="unread-one" title="' + esc(t("markUnread")) + '"><i class="bi bi-envelope"></i></button>' : "") +
       '<span class="tr-menu"><button class="tool-btn" type="button" data-tr-menu title="' + esc(t("translate")) + '"><i class="bi bi-translate"></i></button><span class="tr-pop" hidden>' +
       TR_TARGETS.map((c) => '<button type="button" data-tr="' + c + '">' + esc(langName(c)) + "</button>").join("") + "</span></span>" +
-      (window.AI_ENABLED && !outgoing ? '<button class="tool-btn" data-action="ai-summarize" title="' + esc(t("aiSummarize")) + '"><i class="bi bi-list-check"></i></button>' : "") +
+      (!outgoing ? '<button class="tool-btn" data-action="ai-summarize" title="' + esc(t("aiSummarize")) + '"><i class="bi bi-list-check"></i></button>' : "") +
       '<span class="range"></span>' +
       '<button class="tool-btn" data-action="prev" aria-label="prev"><i class="bi bi-chevron-left"></i></button>' +
       '<button class="tool-btn" data-action="next" aria-label="next"><i class="bi bi-chevron-right"></i></button>';
@@ -994,6 +994,8 @@
         document.getElementById(kind === "cc" ? "composeCc" : "composeBcc").focus();
       } else if (action === "ai") {
         runAi(el.dataset.task, el);
+      } else if (action === "ai-pitch-close") {
+        hideAiPitch();
       } else if (action === "ai-summarize" && m) {
         summarize(m, el);
       } else if (action === "save-draft") {
@@ -1190,8 +1192,8 @@
   function setupAiBar() {
     const bar = document.getElementById("aiBar");
     if (!bar) return;
-    bar.hidden = !window.AI_ENABLED;
-    if (!window.AI_ENABLED) return;
+    bar.hidden = false;
+    bar.classList.toggle("off", !window.AI_ENABLED);
     document.getElementById("aiReplyBtn").hidden = !state.replyToId;
     document.getElementById("aiInstruction").value = "";
     aiStatus("");
@@ -1240,7 +1242,24 @@
     return { own: own, quoteText: quoteText, quoteHtml: quoteHtml };
   }
 
+  // No assistant yet: present ORYKSA. Admins get the button to turn it on; everyone else is asked to tell the admin.
+  function showAiPitch() {
+    const box = document.getElementById("aiPitch");
+    if (!box) return;
+    document.getElementById("aiPitchAdmin").hidden = !me.isAdmin;
+    document.getElementById("aiPitchAsk").hidden = me.isAdmin;
+    box.hidden = false;
+    const close = box.querySelector(".ai-pitch-close");
+    if (close) close.focus();
+  }
+
+  function hideAiPitch() {
+    const box = document.getElementById("aiPitch");
+    if (box) box.hidden = true;
+  }
+
   async function runAi(task, button) {
+    if (!window.AI_ENABLED) return showAiPitch();
     const parts = splitOwn();
     const payload = { task: task, instruction: document.getElementById("aiInstruction").value, draft: parts.own.trim() };
     if (task === "translate") payload.target_lang = langName(document.getElementById("aiLang").value);
@@ -1265,6 +1284,7 @@
   }
 
   async function summarize(m, button) {
+    if (!window.AI_ENABLED) return showAiPitch();
     const letter = readerEl.querySelector(".letter");
     if (!letter) return;
     let box = letter.querySelector(".ai-summary");
@@ -1284,6 +1304,10 @@
       button.disabled = false;
     }
   }
+
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") hideAiPitch(); });
+  const pitchEl = document.getElementById("aiPitch");
+  if (pitchEl) pitchEl.addEventListener("click", (event) => { if (event.target === pitchEl) hideAiPitch(); });
 
   function toast(text) {
     const node = document.createElement("div");

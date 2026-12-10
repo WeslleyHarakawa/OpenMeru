@@ -614,5 +614,11 @@
   "aiUnconfigured": "No hay asistente configurado.",
   "aiRateLimited": "Demasiadas solicitudes, inténtalo de nuevo en un momento.",
   "aiFailed": "El asistente no pudo responder.",
-  "aiRemaining": "Quedan :n interacciones esta semana."
+  "aiRemaining": "Quedan :n interacciones esta semana.",
+  "aiPitchTitle": "Escribir con IA, con ORYKSA",
+  "aiPitchText": "ORYKSA es el asistente dentro de OpenMeru: escribe tus correos, redacta respuestas, mejora y traduce tu texto y resume mensajes largos, en tu idioma.",
+  "aiPitchFree": "Las primeras 90 interacciones de cada semana son gratis.",
+  "aiPitchAsk": "Este buzón aún no tiene el asistente. Pide a tu administrador que lo active en Admin → Ajustes → Asistente IA.",
+  "aiPitchEnable": "Activar ahora",
+  "aiPitchMore": "Sobre ORYKSA"
 }

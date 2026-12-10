@@ -60,6 +60,19 @@ class AssistantTest extends TestCase
         $this->assertMatchesRegularExpression('/<option value="oryksa"[^>]*selected/', $page->getContent());
     }
 
+    public function test_the_webmail_presents_oryksa_when_no_assistant_is_configured(): void
+    {
+        $user = User::factory()->create(['email' => 'plain@example.test', 'is_admin' => false]);
+        $page = $this->actingAs($user)->get('/')->assertOk();
+        $page->assertSee('id="aiPitch"', false);
+        $page->assertSee('data-admin="0"', false);
+        $page->assertSee('window.AI_ENABLED = false', false);
+        $page->assertSee(config('ai.oryksa_signup'), false);
+
+        $admin = $this->admin();
+        $this->actingAs($admin)->get('/')->assertOk()->assertSee('data-admin="1"', false)->assertSee('/admin/settings#ai', false);
+    }
+
     public function test_non_admins_cannot_change_ai_settings(): void
     {
         $user = User::factory()->create(['email' => 'u@example.test', 'is_admin' => false]);
